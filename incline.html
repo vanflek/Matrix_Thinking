@@ -1,0 +1,571 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Matrix Thinking Meets Physics · The Inclined Plane</title>
+  <meta name="description" content="An interview question, a sliding block, and two ways to model a whole trip down a ramp with matrices. Explore force, energy and speed, then run both solutions in NumPy.">
+  <meta name="author" content="Oleg Gornov, PhD">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="incline-article.css">
+  <link rel="stylesheet" href="incline-layout.css">
+  <script defer src="incline-physics.js"></script>
+  <script defer src="incline-lab.js"></script>
+</head>
+<body>
+<a href="#story" class="skip">Skip to the article</a>
+<header id="top" class="mast wrap">
+  <a href="index.html" class="brand"><img src="favicon.svg" width="30" height="30" alt=""> MATRIX THINKING</a>
+  <a class="back" href="index.html#game-labs">← All labs</a>
+</header>
+<main>
+<article>
+  <div class="cover wrap">
+    <div class="cover-copy">
+      <p class="eyebrow">Physics &nbsp;/&nbsp; Python &amp; NumPy</p>
+      <h1>Matrix Thinking<br>meets <em>physics</em></h1>
+      <p class="standfirst">How one interview question led me to build two matrix models of a block sliding down a ramp.</p>
+      <p class="author">By <b>Oleg Gornov, PhD</b></p>
+      <div class="cover-links"><a class="primary" href="#experiment">Try the experiment <span>↓</span></a><a class="story-link" href="#story">Read the article ↓</a></div>
+    </div>
+    <figure class="plate" id="force-diagram">
+<svg viewBox="0 0 530 409" role="img" aria-labelledby="diagram-title diagram-description">
+ <title id="diagram-title">Three forces on a block sliding down a ramp</title>
+ <desc id="diagram-description">The incline drops 4.8 meters over its 8-meter length. The x axis points downhill and y points away from the ramp. Weight is 10 N vertically down. Its signed components are +6 N along x and −8 N along y. The 8 N normal force points along positive y and the 2 N friction force along negative x.</desc>
+ <defs>
+   <pattern id="dots" width="18" height="18" patternUnits="userSpaceOnUse"><circle cx="5" cy="5" r="1" fill="#bbcede"/></pattern>
+   <pattern id="hatch" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(35)"><line x1="1" y1="0" x2="1" y2="9" stroke="#125fb8" stroke-opacity=".15" stroke-width="2"/></pattern>
+   <linearGradient id="ramp-fill" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#cfe4fc"/><stop offset="1" stop-color="#e8f3ff"/></linearGradient>
+   <marker id="g-tip" markerWidth="11" markerHeight="11" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10L2 5Z" fill="#1165db"/></marker>
+   <marker id="n-tip" markerWidth="11" markerHeight="11" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10L2 5Z" fill="#007866"/></marker>
+   <marker id="f-tip" markerWidth="11" markerHeight="11" refX="9" refY="5" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L10 5L0 10L2 5Z" fill="#bd4815"/></marker>
+   <marker id="basis-tip" markerWidth="9" markerHeight="9" refX="8" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8L2 4Z" fill="#1b3852"/></marker>
+   <marker id="split-tip" markerWidth="12" markerHeight="12" refX="10" refY="6" orient="auto" markerUnits="userSpaceOnUse"><path d="M1 1L10 6L1 11" stroke="#7142a7" stroke-width="2.4" fill="none"/></marker>
+ </defs>
+ <rect x="10" y="12" width="510" height="381" fill="url(#dots)" opacity=".72"/>
+ <path d="M86 66V348H462Z" fill="url(#ramp-fill)"/>
+ <path d="M86 66V348H462Z" fill="url(#hatch)"/>
+ <g fill="none" stroke="#7699b8" stroke-width="1.35">
+  <path d="M68 348H491M86 66V348M86 330H104V348"/>
+  <path d="M42 66H77M42 348H61M47 66V348M41 72L53 60M41 354L53 342"/>
+ </g>
+ <path d="M86 66L462 348" stroke="#142f46" stroke-width="4"/>
+ <g transform="matrix(.8 .6 -.6 .8 86 66)" fill="#254866">
+   <path d="M0 0V-22M470 0V-22M117.5 -7V7M235 -7V7M352.5 -7V7" stroke="#254866" stroke-width="1.6"/>
+   <text x="345" y="-17" text-anchor="middle">L = 8 m</text>
+ </g>
+ <text transform="translate(32 207) rotate(-90)" text-anchor="middle" fill="#355779">h₀ = 4.8 m</text>
+ <path d="M411 348A51 51 0 0 1 421.2 317.4" fill="none" stroke="#1165db" stroke-width="2"/>
+ <text x="390" y="334" font-family="Georgia,serif" font-size="22" fill="#1058b7" font-style="italic">α</text>
+ <g transform="matrix(.8 .6 -.6 .8 265.4 176.8)" stroke="#162f4a" stroke-linejoin="round">
+    <path d="M-22 -18L-17 -24H27L22 -18Z" fill="#fff2ae" stroke-width="1.4"/>
+    <path d="M22 19V-18L27 -24V13Z" fill="#d6941d" stroke-width="1.4"/>
+    <rect x="-22" y="-18" width="44" height="37" rx="1.5" fill="#ffd343" stroke-width="2.1"/>
+ </g>
+ <g stroke="#1b3852" stroke-width="2.2" fill="none" marker-end="url(#basis-tip)">
+   <path d="M434 167l43.2 32.4"/><path d="M434 167l32.4 -43.2"/>
+ </g>
+ <circle cx="434" cy="167" r="3" fill="#1b3852"/>
+ <g font-family="Georgia,serif" font-style="italic" font-weight="bold" font-size="22" fill="#1b3852">
+   <text x="486" y="210">x</text><text x="470" y="116">y</text>
+ </g>
+ <g stroke="#7142a7" fill="none">
+   <path d="M197.24 267.68L265.4 318.8L333.56 227.92" stroke-width="1.7" stroke-dasharray="3 4"/>
+   <g stroke-width="2.8" stroke-dasharray="6 4" marker-end="url(#split-tip)">
+     <path d="M265.4 176.8L333.56 227.92"/><path d="M265.4 176.8L197.24 267.68"/>
+   </g>
+ </g>
+ <g fill="#7142a7" font-weight="600">
+   <text x="344" y="226">mgₓ = +6 N</text><text x="188" y="264" text-anchor="end">mgᵧ = −8 N</text>
+ </g>
+ <g stroke-width="4.2" fill="none">
+   <path d="M265.4 176.8V318.8" stroke="#1165db" marker-end="url(#g-tip)"/>
+   <path d="M265.4 176.8L333.56 85.92" stroke="#007866" marker-end="url(#n-tip)"/>
+   <path d="M236.4 178.8L213.68 161.76" stroke="white" stroke-width="7"/>
+   <path d="M236.4 178.8L213.68 161.76" stroke="#bd4815" stroke-width="5" marker-end="url(#f-tip)"/>
+ </g>
+ <circle cx="265.4" cy="176.8" r="4.6" fill="#102638"/>
+ <g font-weight="600" class="plate-label">
+   <text x="344" y="83" fill="#006853">Normal force</text>
+   <text x="204" y="102" text-anchor="middle" fill="#a23a0b">Friction</text>
+   <text x="285" y="307" fill="#115abc">Weight</text>
+ </g>
+ <g class="plate-small">
+   <text x="345" y="105" fill="#006853">8 N</text>
+   <text x="204" y="123" text-anchor="middle" fill="#a23a0b">2 N</text>
+   <text x="285" y="328" fill="#115abc">10 N</text>
+ </g>
+ <path d="M204 130L214 156" stroke="#bd4815" stroke-dasharray="3 3" fill="none"/>
+ <g fill="#355779" font-size="15"><text x="86" y="374" text-anchor="middle">0 m</text><text x="462" y="374" text-anchor="middle">8 m</text></g>
+</svg>
+<figcaption><b>Fig. 1</b> Three forces act on the block. The dashed purple arrows show the two components of weight.</figcaption>
+</figure>
+  </div>
+  <nav class="chapter-nav" aria-label="Sections of this article">
+    <div class="wrap">
+      <a href="#story">The question</a><a href="#newton">Newton’s laws</a><a href="#energy">Work &amp; energy</a><a href="#profiles">Experiment &amp; graphs</a><a href="#compare">Compare</a><a href="#numpy">Get the code</a>
+    </div>
+    <div class="progress" aria-hidden="true"></div>
+  </nav>
+  <div class="story">
+    <section class="reader intro" id="story">
+      <p class="eyebrow">The question</p>
+      <h2>It started with a 15-minute lesson</h2>
+      <p>I have a job interview at a college coming up. As part of the interview, I’ve been asked to teach a 15-minute demonstration lesson in physics.</p>
+      <p>The problem will probably look familiar to anyone who has taken a course in classical mechanics.</p>
+      <blockquote>A block slides down an inclined plane. The coefficient of friction is constant. What is the maximum speed the block reaches on its way down?</blockquote>
+      <p>I was asked to solve it twice, first using Newton’s laws of motion and then using work and conservation of energy.</p>
+      <p>As I was preparing the lesson, another question occurred to me.</p>
+      <p class="big-question">What would this problem look like through the lens of Matrix Thinking?</p>
+      <p>Could I describe the physical system with matrices, express the laws of physics as operations on those matrices, and calculate the state of the system at every point I chose along the ramp in one go?</p>
+      <p>I wanted to see how the two solutions would take shape. What data would I need to store? Which operations would I use? What would each matrix mean in physical terms?</p>
+      <p>There’s some surprisingly beautiful mathematics hiding in this familiar problem. Let’s take a look.</p>
+      <h3>What I mean by Matrix Thinking</h3>
+      <p>When we learn to program, we meet variables, conditionals, loops, and functions early on. We get used to describing what happens as a sequence of actions on individual objects.</p>
+      <p>There’s another useful place to start. Take the system as a whole. What data would describe its state? How are those data related? What rules govern the way they change?</p>
+      <aside class="definition"><strong>Matrix Thinking</strong> is my term for a way of modeling a problem domain. We use scalars, vectors, and matrices to represent the data and the relationships among them. We express the rules that change the state of the system as operations on those structures.</aside>
+      <p>We can represent the same system in several ways. Each representation brings different patterns into view and gives us different mathematical tools to work with. A single block on a ramp gives us a chance to try two of them.</p>
+      <h3>Setting up the problem</h3>
+      <p>Imagine that the block starts sliding from rest. Three forces act on it. Gravity pulls straight down, the ramp pushes outward on the block, and kinetic friction acts uphill, opposing the motion. You can see all three in <a href="#force-diagram">the force diagram</a>.</p>
+      <p>I’ll point the <b>x</b> axis downhill along the surface and the <b>y</b> axis perpendicular to it, away from the ramp. I’ll use the symbols <b>∥</b> and <b>⊥</b> for those directions. This choice of axes will make the calculations much simpler.</p>
+      <p>For the worked example, I chose numbers we can check without a calculator. The angle <i>α</i> is measured from the horizontal.</p>
+      <table class="params">
+        <thead><tr><th>Quantity</th><th>Symbol</th><th>Value</th></tr></thead>
+        <tbody>
+          <tr><td>Mass of the block</td><td>m</td><td>1 kg</td></tr>
+          <tr><td>Length of the ramp</td><td>L</td><td>8 m</td></tr>
+          <tr><td>Gravitational acceleration, rounded</td><td>g</td><td>10 m/s²</td></tr>
+          <tr><td>Coefficient of kinetic friction</td><td>μ</td><td>0.25</td></tr>
+          <tr><td>Sine of the incline angle</td><td>sin α</td><td>0.6</td></tr>
+          <tr><td>Cosine of the incline angle</td><td>cos α</td><td>0.8</td></tr>
+          <tr><td>Initial speed</td><td>v₀</td><td>0 m/s</td></tr>
+        </tbody>
+      </table>
+      <p>We’ll ignore air resistance and assume the block starts sliding and accelerates downhill. Once it is sliding, that requires <span class="math">sin α &gt; μ cos α</span>. Whether static friction holds the block at rest in the first place is a separate question.</p>
+      <p>Now I’d like to extend the original problem a little. Let’s find the speed at several points, work out when the block reaches each one, and follow the energy along the way.</p>
+      <p>We’ll start with five points, two meters apart. I’ll collect the distances from the top in a single column.</p>
+      <div class="eq"><i>S</i> = <span class="mx" style="--cols:1" role="img" aria-label="5 by 1 matrix. Rows: 0;2;4;6;8"><span>0</span><span>2</span><span>4</span><span>6</span><span>8</span></span> <span class="unit">m</span></div>
+      <p>For <i>n</i> sample points, I number the rows from 0 to <i>n</i> − 1, so <i>s</i>₀ = 0 and <i>s</i>ₙ₋₁ = <i>L</i>. Both solutions will use this same column. Row by row, we’ll be able to compare what each one tells us about the same place on the ramp.</p>
+    </section>
+
+    <section class="reader" id="newton">
+      <p class="eyebrow">Method 01 &nbsp;/&nbsp; Dynamics</p>
+      <h2>Newton’s second law</h2>
+      <h3>One row for each force</h3>
+      <p>Each force has two components in our coordinate system. Put them side by side and give each force its own row. From top to bottom, the rows represent gravity, the normal force, and friction.</p>
+      <div class="eq"><i>F</i> = <span class="mx" style="--cols:2" role="img" aria-label="3 by 2 matrix. Rows: F sub g∥,−F sub g⊥;0,F sub N;−F sub f,0"><span>F<sub>g∥</sub></span><span>−F<sub>g⊥</sub></span><span>0</span><span>F<sub>N</sub></span><span>−F<sub>f</sub></span><span>0</span></span></div>
+      <p>Here the symbols denote magnitudes. The signs in the matrix give the directions. Gravity pulls the block into the surface, so its perpendicular component is negative. Friction points uphill, so its first component is negative.</p>
+      <table class="params">
+        <thead><tr><th>Force</th><th>Downhill ∥</th><th>Outward ⊥</th></tr></thead>
+        <tbody>
+          <tr><td>Gravity</td><td>mg sin α</td><td>−mg cos α</td></tr>
+          <tr><td>Normal force</td><td>0</td><td>mg cos α</td></tr>
+          <tr><td>Kinetic friction</td><td>−μmg cos α</td><td>0</td></tr>
+        </tbody>
+      </table>
+      <p>The block stays in contact with the ramp. The normal force therefore balances the component of gravity perpendicular to the surface. We can write the whole force matrix in terms of the quantities we started with.</p>
+      <div class="eq"><i>F</i> = <span class="mx" style="--cols:2" role="img" aria-label="3 by 2 matrix. Rows: mg sin α,−mg cos α;0,mg cos α;−μmg cos α,0"><span>mg sin α</span><span>−mg cos α</span><span>0</span><span>mg cos α</span><span>−μmg cos α</span><span>0</span></span></div>
+      <p>For our block, all the information about the forces now fits into six numbers.</p>
+      <div class="eq"><i>F</i> = <span class="mx" style="--cols:2" role="img" aria-label="3 by 2 matrix. Rows: 6,−8;0,8;−2,0"><span>6</span><span>−8</span><span>0</span><span>8</span><span>−2</span><span>0</span></span> <span class="unit">N</span></div>
+      <h3>Why three ones?</h3>
+      <p>To find the net force, we add the three vectors. Here’s how I like to write that sum.</p>
+      <div class="eq"><span>F<sub>net</sub></span> = <span class="mx" style="--cols:3" role="img" aria-label="1 by 3 matrix. Rows: 1,1,1"><span>1</span><span>1</span><span>1</span></span> <i>F</i></div>
+      <div class="eq prominent"><span class="mx" style="--cols:3" role="img" aria-label="1 by 3 matrix. Rows: 1,1,1"><span>1</span><span>1</span><span>1</span></span> <span class="mx" style="--cols:2" role="img" aria-label="3 by 2 matrix. Rows: 6,−8;0,8;−2,0"><span>6</span><span>−8</span><span>0</span><span>8</span><span>−2</span><span>0</span></span> = <span class="mx" style="--cols:2" role="img" aria-label="1 by 2 matrix. Rows: 4,0"><span>4</span><span>0</span></span> <span class="unit">N</span></div>
+      <p>Why does the row on the left contain three ones? Because I want to take each of the three rows on the right exactly once and add them together.</p>
+      <p>This is one of the most useful intuitions I know about matrix multiplication. <strong>When a row multiplies a matrix, the entries in that row tell us how much of each row of the matrix to use.</strong> Here all three weights are one. Keep that idea in mind. We’ll come back to it in the energy solution.</p>
+      <h3>From forces to acceleration</h3>
+      <p>Newton’s second law tells us to divide the net force by the mass. We can do that for both components at once.</p>
+      <div class="eq"><b>a</b> = <span class="frac"><span>1</span><i>m</i></span> <span class="mx" style="--cols:3" role="img" aria-label="1 by 3 matrix. Rows: 1,1,1"><span>1</span><span>1</span><span>1</span></span> <i>F</i></div>
+      <div class="eq"><b>a</b> = <span class="mx" style="--cols:2" role="img" aria-label="1 by 2 matrix. Rows: g(sin α − μ cos α),0"><span>g(sin α − μ cos α)</span><span>0</span></span></div>
+      <p>Let <span class="math">a<sub>∥</sub> = g(sin α − μ cos α)</span> stand for the acceleration along the ramp. In our example, the acceleration vector is</p>
+      <div class="eq"><b>a</b> = <span class="mx" style="--cols:2" role="img" aria-label="1 by 2 matrix. Rows: a sub ∥,0"><span>a<sub>∥</sub></span><span>0</span></span> = <span class="mx" style="--cols:2" role="img" aria-label="1 by 2 matrix. Rows: 4,0"><span>4</span><span>0</span></span> <span class="unit">m/s²</span></div>
+      <p>The angle and the coefficient of friction stay constant throughout the slide. One acceleration vector describes the entire trip.</p>
+      <h3>When does the block reach each point?</h3>
+      <p>For constant acceleration from rest, the distance traveled after time <i>t</i> is</p>
+      <div class="eq"><span>s = ½ a<sub>∥</sub> t²</span></div>
+      <p>Solving for time gives <span class="math">t = √(2s / a<sub>∥</sub>)</span>. We could substitute each distance in turn. But we already have all the distances in the column <i>S</i>. Let’s apply the expression to the entire column, taking the square root of each entry.</p>
+      <div class="eq"><i>t</i> = <span class="rad">√<span>2S / a<sub>∥</sub></span></span> = <span class="mx" style="--cols:1" role="img" aria-label="4 by 1 matrix. Rows: √(2s sub 0 / a sub ∥);√(2s sub 1 / a sub ∥);⋮;√(2sₙ₋₁ / a sub ∥)"><span>√(2s<sub>0</sub> / a<sub>∥</sub>)</span><span>√(2s<sub>1</sub> / a<sub>∥</sub>)</span><span>⋮</span><span>√(2sₙ₋₁ / a<sub>∥</sub>)</span></span></div>
+      <div class="eq"><i>t</i> = <span class="mx" style="--cols:1" role="img" aria-label="5 by 1 matrix. Rows: √(2 · 0 / 4);√(2 · 2 / 4);√(2 · 4 / 4);√(2 · 6 / 4);√(2 · 8 / 4)"><span>√(2 · 0 / 4)</span><span>√(2 · 2 / 4)</span><span>√(2 · 4 / 4)</span><span>√(2 · 6 / 4)</span><span>√(2 · 8 / 4)</span></span> = <span class="mx" style="--cols:1" role="img" aria-label="5 by 1 matrix. Rows: 0;1;√2;√3;2"><span>0</span><span>1</span><span>√2</span><span>√3</span><span>2</span></span> <span class="unit">s</span></div>
+      <p>Each row of <i>t</i> now tells us when the block reaches the corresponding point in <i>S</i>.</p>
+      <h3>A whole matrix of velocities</h3>
+      <p>For a block released from rest, velocity is acceleration multiplied by elapsed time. We have a column of times and a row of acceleration components. What happens when we multiply them?</p>
+      <div class="eq"><i>V</i> = <i>t</i> <b>a</b></div>
+      <div class="eq"><span class="mx" style="--cols:1" role="img" aria-label="4 by 1 matrix. Rows: t sub 0;t sub 1;⋮;tₙ₋₁"><span>t<sub>0</sub></span><span>t<sub>1</sub></span><span>⋮</span><span>tₙ₋₁</span></span> <span class="mx" style="--cols:2" role="img" aria-label="1 by 2 matrix. Rows: a sub ∥,0"><span>a<sub>∥</sub></span><span>0</span></span> = <span class="mx" style="--cols:2" role="img" aria-label="4 by 2 matrix. Rows: t sub 0 a sub ∥,0;t sub 1 a sub ∥,0;⋮,⋮;tₙ₋₁ a sub ∥,0"><span>t<sub>0</sub> a<sub>∥</sub></span><span>0</span><span>t<sub>1</sub> a<sub>∥</sub></span><span>0</span><span>⋮</span><span>⋮</span><span>tₙ₋₁ a<sub>∥</sub></span><span>0</span></span></div>
+      <p>This operation is called an <strong>outer product</strong>. Every entry in the time column scales the entire acceleration vector. A row in the result now represents the velocity vector at one point on the ramp.</p>
+      <p>Substituting the expression for time gives the velocity matrix directly in terms of position.</p>
+      <div class="eq"><i>V</i> = <span class="mx" style="--cols:2" role="img" aria-label="5 by 2 matrix. Rows: 0,0;√(2a sub ∥ s sub 1),0;√(2a sub ∥ s sub 2),0;⋮,⋮;√(2a sub ∥ L),0"><span>0</span><span>0</span><span>√(2a<sub>∥</sub> s<sub>1</sub>)</span><span>0</span><span>√(2a<sub>∥</sub> s<sub>2</sub>)</span><span>0</span><span>⋮</span><span>⋮</span><span>√(2a<sub>∥</sub> L)</span><span>0</span></span></div>
+      <p>Here’s the same calculation for our five points. I’ve rounded the displayed values to three decimal places.</p>
+      <div class="eq prominent"><span class="mx" style="--cols:1" role="img" aria-label="5 by 1 matrix. Rows: 0;1;√2;√3;2"><span>0</span><span>1</span><span>√2</span><span>√3</span><span>2</span></span> <span class="mx" style="--cols:2" role="img" aria-label="1 by 2 matrix. Rows: 4,0"><span>4</span><span>0</span></span> ≈ <span class="mx" style="--cols:2" role="img" aria-label="5 by 2 matrix. Rows: 0,0;4,0;5.657,0;6.928,0;8,0"><span>0</span><span>0</span><span>4</span><span>0</span><span>5.657</span><span>0</span><span>6.928</span><span>0</span><span>8</span><span>0</span></span> <span class="unit">m/s</span></div>
+      <p>I like to check this product in two ways. First I check the shapes. Multiplying an <i>n</i> × 1 column by a 1 × 2 row gives an <i>n</i> × 2 matrix. Then I check the units. Seconds times meters per second squared gives meters per second.</p>
+      <div class="dimensions"><span>(n × 1) (1 × 2) → n × 2</span><span>s · m/s² = m/s</span></div>
+      <h3>Where is the block fastest?</h3>
+      <p>The speed at each point is the length of its velocity vector. Here the outward component is zero, so the speed equals the positive downhill component once the block starts moving. Since the downhill acceleration is positive, the speed increases all the way to the foot of the ramp. The last row of <i>V</i> gives us the answer to the interview question.</p>
+      <div class="eq answer"><span>v<sub>max</sub> = √<span class="root-line">2gL (sin α − μ cos α)</span></span> <b>= 8 m/s</b></div>
+      <h3 id="newton-code">Newton’s second law in NumPy</h3>
+      <p>Here is the complete program. The expression <code>[:, None]</code> turns the distances into a column. The <code>@</code> operator performs matrix multiplication.</p>
+      <figure class="listing"><figcaption><span>incline_newton_numpy.py</span><div><button type="button" data-copy>Copy code</button><a href="incline_newton_numpy.py" download>Download .py ↓</a></div></figcaption>
+<pre tabindex="0" aria-label="Python program incline_newton_numpy.py"><code><span class="py-str">&quot;&quot;&quot;A block slides down an incline from rest. All values use SI units.&quot;&quot;&quot;</span>
+
+<span class="py-kw">import</span> numpy <span class="py-kw">as</span> <span class="py-name">np</span>
+
+m = <span class="py-number">1.0</span>    <span class="py-note"># mass in kg</span>
+g = <span class="py-number">10.0</span>   <span class="py-note"># gravitational acceleration in m/s^2</span>
+L = <span class="py-number">8.0</span>    <span class="py-note"># length of the incline in m</span>
+mu = <span class="py-number">0.25</span>  <span class="py-note"># coefficient of kinetic friction</span>
+sin_alpha, cos_alpha = <span class="py-number">0.6</span>, <span class="py-number">0.8</span>
+n = <span class="py-number">5</span>      <span class="py-note"># number of points, including both ends</span>
+
+<span class="py-note"># Each row holds the downhill and outward components of one force.</span>
+F_parallel = m * g * sin_alpha
+F_N = m * g * cos_alpha
+F_friction = mu * F_N
+
+F = <span class="py-name">np</span>.array([
+    [ F_parallel, -F_N],  <span class="py-note"># gravity</span>
+    [ <span class="py-number">0</span>,           F_N],  <span class="py-note"># normal force</span>
+    [-F_friction,  <span class="py-number">0</span>  ]   <span class="py-note"># friction</span>
+])
+
+<span class="py-note"># Add the rows, then divide the net force by the mass.</span>
+F_net = <span class="py-name">np</span>.ones((<span class="py-number">1</span>, <span class="py-number">3</span>)) <span class="py-op">@</span> F
+a = F_net / m
+a_parallel = a[<span class="py-number">0</span>, <span class="py-number">0</span>]
+
+<span class="py-kw">if</span> a_parallel &lt;= <span class="py-number">0</span>:
+    <span class="py-kw">raise</span> <span class="py-name">ValueError</span>(<span class="py-str">&quot;The block cannot accelerate downhill from rest.&quot;</span>)
+
+<span class="py-note"># Each distance and its travel time occupy the same row.</span>
+S = <span class="py-name">np</span>.linspace(<span class="py-number">0</span>, L, n)[:, <span class="py-kw">None</span>]
+t = <span class="py-name">np</span>.sqrt(<span class="py-number">2</span> * S / a_parallel)
+
+<span class="py-note"># Multiply each time by the acceleration vector.</span>
+V = t <span class="py-op">@</span> a
+
+<span class="py-note"># The length of each velocity vector gives the speed at that point.</span>
+v = <span class="py-name">np</span>.linalg.norm(V, axis=<span class="py-number">1</span>, keepdims=<span class="py-kw">True</span>)
+v_max = v.max()
+
+<span class="py-name">np</span>.set_printoptions(precision=<span class="py-number">3</span>, suppress=<span class="py-kw">True</span>)
+<span class="py-name">print</span>(<span class="py-str">&quot;Force matrix (N)&quot;</span>, F, sep=<span class="py-str">&quot;\n&quot;</span>)
+<span class="py-name">print</span>(<span class="py-str">&quot;Net force (N)&quot;</span>, F_net)
+<span class="py-name">print</span>(<span class="py-str">&quot;Acceleration (m/s^2)&quot;</span>, a)
+<span class="py-name">print</span>(<span class="py-str">&quot;Distance (m) | Time (s) | Downhill and outward velocity (m/s)&quot;</span>)
+<span class="py-name">print</span>(<span class="py-name">np</span>.hstack((S, t, V)))
+<span class="py-name">print</span>(f&quot;Maximum speed {v_max:g} m/s&quot;)</code></pre></figure>
+      <p>Three lines in particular mirror the mathematics almost word for word.</p>
+      <pre class="mini-code"><code>a = np.ones((1, 3)) @ F / m
+t = np.sqrt(2 * S / a[0, 0])
+V = t @ a</code></pre>
+      <p>We started with force vectors and ended with a velocity vector at each point on the ramp. Now let’s look at the very same slide from the perspective of energy.</p>
+    </section>
+    <section class="reader" id="energy">
+      <p class="eyebrow">Method 02 &nbsp;/&nbsp; Work and energy</p>
+      <h2>Where does the energy go?</h2>
+      <p>At the top of the ramp, the block has gravitational potential energy. As it slides down, it loses height and gains speed. Friction converts some of the initial mechanical energy into internal energy in the block and the ramp.</p>
+      <p>I’d like to keep track of three quantities at each point along the way.</p>
+      <dl class="symbols">
+        <dt>U</dt><dd>Gravitational potential energy, measured from the foot of the ramp.</dd>
+        <dt>W<sub>f</sub></dt><dd>Work done by friction since the block left the top.</dd>
+        <dt>K</dt><dd>Kinetic energy of the block.</dd>
+      </dl>
+      <p>Can we build a matrix that gives us all three quantities at every position?</p>
+      <h3>Keeping track of the energy</h3>
+      <p>The block starts from rest, so its initial mechanical energy is just its initial potential energy, <i>U</i>₀. The work done by friction changes the mechanical energy of the system.</p>
+      <div class="eq"><span>U₀ + W<sub>f</sub> = U + K</span></div>
+      <p>Solving for the kinetic energy gives</p>
+      <div class="eq prominent"><span>K = U₀ − U + W<sub>f</sub></span></div>
+      <p>The sign matters here. Friction acts against the displacement, so its work is negative. We add that signed quantity.</p>
+      <h3>Expressing all three quantities in terms of distance</h3>
+      <p>The starting height is <span class="math">h₀ = L sin α</span>. Once the block has traveled a distance <i>s</i>, the remaining length of the ramp is <i>L − s</i>. That puts the block at a height of <span class="math">h = (L − s) sin α</span>.</p>
+      <p><strong>Potential energy.</strong> Substitute the height into <span class="math">U = mgh</span>, then expand the parentheses.</p>
+      <div class="eq"><span>U = mg(L − s) sin α</span></div>
+      <div class="eq"><span>U = mgL sin α − mgs sin α</span></div>
+      <p><strong>Work done by friction.</strong> The magnitude of the friction force stays constant. Its direction is opposite to the motion.</p>
+      <div class="eq"><span>W<sub>f</sub> = −μmg cos α · s</span></div>
+      <p>The normal force does no work because it is perpendicular to the displacement.</p>
+      <p><strong>Kinetic energy.</strong> Substitute the expressions for potential energy and work into the energy balance.</p>
+      <div class="eq"><span>K = mg(sin α − μ cos α) s</span></div>
+      <p>Take a closer look at these three equations. The same two distances keep turning up, the full length of the ramp <i>L</i> and the distance traveled <i>s</i>. That gives us a way to combine all three equations into one matrix product.</p>
+      <h3>One transformation, three quantities</h3>
+      <p>Let <span class="math">F<sub>g∥</sub> = mg sin α</span> be the downhill component of gravity and <span class="math">F<sub>f</sub> = μmg cos α</span> the magnitude of kinetic friction. With these two quantities, the equations become</p>
+      <div class="eq stacked">
+        <span>U = F<sub>g∥</sub> L − F<sub>g∥</sub> s</span>
+        <span>W<sub>f</sub> = −F<sub>f</sub> s</span>
+        <span>K = (F<sub>g∥</sub> − F<sub>f</sub>) s</span>
+      </div>
+      <p>Read down the equations and collect the coefficients of <i>L</i> in the first row and the coefficients of <i>s</i> in the second.</p>
+      <div class="eq prominent"><span class="mx" style="--cols:2" role="img" aria-label="1 by 2 matrix. Rows: L,s"><span>L</span><span>s</span></span> <span class="mx" style="--cols:3" role="img" aria-label="2 by 3 matrix. Rows: F sub g∥,0,0;−F sub g∥,−F sub f,F sub g∥ − F sub f"><span>F<sub>g∥</sub></span><span>0</span><span>0</span><span>−F<sub>g∥</sub></span><span>−F<sub>f</sub></span><span>F<sub>g∥</sub> − F<sub>f</sub></span></span> = <span class="mx" style="--cols:3" role="img" aria-label="1 by 3 matrix. Rows: U,W sub f,K"><span>U</span><span>W<sub>f</sub></span><span>K</span></span></div>
+      <p>Let’s call the middle matrix <i>C</i>. It contains all the coefficients we need.</p>
+      <div class="eq"><i>C</i> = <span class="mx" style="--cols:3" role="img" aria-label="2 by 3 matrix. Rows: mg sin α,0,0;−mg sin α,−μmg cos α,mg(sin α − μ cos α)"><span>mg sin α</span><span>0</span><span>0</span><span>−mg sin α</span><span>−μmg cos α</span><span>mg(sin α − μ cos α)</span></span></div>
+      <p>For our example, this gives us</p>
+      <div class="eq"><i>C</i> = <span class="mx" style="--cols:3" role="img" aria-label="2 by 3 matrix. Rows: 6,0,0;−6,−2,4"><span>6</span><span>0</span><span>0</span><span>−6</span><span>−2</span><span>4</span></span></div>
+      <h3>What do those two rows mean?</h3>
+      <p>This is where I’d pause in class. Remember how we used a row of three ones to add the forces? Let’s read this multiplication in exactly the same way.</p>
+      <p>Suppose the block has traveled four meters down our eight-meter ramp.</p>
+      <div class="eq"><span class="mx" style="--cols:2" role="img" aria-label="1 by 2 matrix. Rows: 8,4"><span>8</span><span>4</span></span> <span class="mx" style="--cols:3" role="img" aria-label="2 by 3 matrix. Rows: 6,0,0;−6,−2,4"><span>6</span><span>0</span><span>0</span><span>−6</span><span>−2</span><span>4</span></span></div>
+      <p>The 8 multiplies the first row. The 4 multiplies the second. Then we add the results.</p>
+      <div class="eq">8 <span class="mx" style="--cols:3" role="img" aria-label="1 by 3 matrix. Rows: 6,0,0"><span>6</span><span>0</span><span>0</span></span> + 4 <span class="mx" style="--cols:3" role="img" aria-label="1 by 3 matrix. Rows: −6,−2,4"><span>−6</span><span>−2</span><span>4</span></span></div>
+      <div class="eq prominent"><span class="mx" style="--cols:3" role="img" aria-label="1 by 3 matrix. Rows: 48,0,0"><span>48</span><span>0</span><span>0</span></span> + <span class="mx" style="--cols:3" role="img" aria-label="1 by 3 matrix. Rows: −24,−8,16"><span>−24</span><span>−8</span><span>16</span></span> = <span class="mx" style="--cols:3" role="img" aria-label="1 by 3 matrix. Rows: 24,−8,16"><span>24</span><span>−8</span><span>16</span></span> <span class="unit">J</span></div>
+      <p>The first term gives the initial state. The second tells us how much has changed over four meters. Their sum gives the state at the point we chose.</p>
+      <p>Now we can read the meaning of the second row straight from the matrix. <strong>For every meter the block travels, it loses 6 J of potential energy. Friction does −2 J of work, and the block gains 4 J of kinetic energy.</strong></p>
+      <h3>From a single point to the entire ramp</h3>
+      <p>We know how to calculate all three quantities at one point. What if we stack the positions into a matrix? In each row, keep the full length of the ramp in the first column and store the distance traveled in the second.</p>
+      <div class="eq"><i>D</i> = <span class="mx" style="--cols:2" role="img" aria-label="5 by 2 matrix. Rows: L,0;L,s sub 1;L,s sub 2;⋮,⋮;L,L"><span>L</span><span>0</span><span>L</span><span>s<sub>1</sub></span><span>L</span><span>s<sub>2</sub></span><span>⋮</span><span>⋮</span><span>L</span><span>L</span></span></div>
+      <p>We can now use the same coefficient matrix for every row.</p>
+      <div class="eq"><i>E</i> = <i>D C</i></div>
+      <div class="eq"><span class="mx" style="--cols:2" role="img" aria-label="4 by 2 matrix. Rows: L,0;L,s sub 1;⋮,⋮;L,L"><span>L</span><span>0</span><span>L</span><span>s<sub>1</sub></span><span>⋮</span><span>⋮</span><span>L</span><span>L</span></span> <span class="mx" style="--cols:3" role="img" aria-label="2 by 3 matrix. Rows: F sub g∥,0,0;−F sub g∥,−F sub f,F sub g∥ − F sub f"><span>F<sub>g∥</sub></span><span>0</span><span>0</span><span>−F<sub>g∥</sub></span><span>−F<sub>f</sub></span><span>F<sub>g∥</sub> − F<sub>f</sub></span></span> = <span class="mx" style="--cols:3" role="img" aria-label="4 by 3 matrix. Rows: U sub 0,0,0;U sub 1,W sub f₁,K sub 1;⋮,⋮,⋮;0,W sub fₙ₋₁,Kₙ₋₁"><span>U<sub>0</sub></span><span>0</span><span>0</span><span>U<sub>1</sub></span><span>W<sub>f</sub>₁</span><span>K<sub>1</sub></span><span>⋮</span><span>⋮</span><span>⋮</span><span>0</span><span>W<sub>f</sub>ₙ₋₁</span><span>Kₙ₋₁</span></span></div>
+      <p>Let’s put in the numbers. Read across a row for one position or down a column to follow one physical quantity throughout the slide.</p>
+      <div class="eq prominent"><span class="mx" style="--cols:2" role="img" aria-label="5 by 2 matrix. Rows: 8,0;8,2;8,4;8,6;8,8"><span>8</span><span>0</span><span>8</span><span>2</span><span>8</span><span>4</span><span>8</span><span>6</span><span>8</span><span>8</span></span> <span class="mx" style="--cols:3" role="img" aria-label="2 by 3 matrix. Rows: 6,0,0;−6,−2,4"><span>6</span><span>0</span><span>0</span><span>−6</span><span>−2</span><span>4</span></span> = <span class="mx" style="--cols:3" role="img" aria-label="5 by 3 matrix. Rows: 48,0,0;36,−4,8;24,−8,16;12,−12,24;0,−16,32"><span>48</span><span>0</span><span>0</span><span>36</span><span>−4</span><span>8</span><span>24</span><span>−8</span><span>16</span><span>12</span><span>−12</span><span>24</span><span>0</span><span>−16</span><span>32</span></span></div>
+      <p>One matrix multiplication gives us potential energy, the work done by friction, and kinetic energy at all five points.</p>
+      <h3>Check the shapes. Then check the units.</h3>
+      <p>Each row of <i>D</i> supplies two distances. Each column of <i>C</i> specifies how to combine them. Two entries in, three quantities out, repeated for all <i>n</i> rows.</p>
+      <div class="dimensions"><span>(n × 2) (2 × 3) → n × 3</span><span>m · N = J</span></div>
+      <div class="eq"><span class="mx" style="--cols:2" role="img" aria-label="1 by 2 matrix. Rows: m,m"><span>m</span><span>m</span></span> <span class="mx" style="--cols:3" role="img" aria-label="2 by 3 matrix. Rows: N,N,N;N,N,N"><span>N</span><span>N</span><span>N</span><span>N</span><span>N</span><span>N</span></span> → <span class="mx" style="--cols:3" role="img" aria-label="1 by 3 matrix. Rows: J,J,J"><span>J</span><span>J</span><span>J</span></span></div>
+      <p>All entries of <i>D</i> are in meters, and all coefficients in <i>C</i> are in newtons. A newton is also a joule per meter. That’s why multiplying the second row by a distance gives a change in energy.</p>
+      <h3>Can you see conservation of energy in the matrix?</h3>
+      <p>Rearrange the energy balance to put the initial energy on the right.</p>
+      <div class="eq"><span>U − W<sub>f</sub> + K = U₀</span></div>
+      <p>We have all three columns. Multiplying on the right by a column of weights combines them at every position.</p>
+      <div class="eq prominent"><span class="mx" style="--cols:3" role="img" aria-label="5 by 3 matrix. Rows: 48,0,0;36,−4,8;24,−8,16;12,−12,24;0,−16,32"><span>48</span><span>0</span><span>0</span><span>36</span><span>−4</span><span>8</span><span>24</span><span>−8</span><span>16</span><span>12</span><span>−12</span><span>24</span><span>0</span><span>−16</span><span>32</span></span> <span class="mx" style="--cols:1" role="img" aria-label="3 by 1 matrix. Rows: 1;−1;1"><span>1</span><span>−1</span><span>1</span></span> = <span class="mx" style="--cols:1" role="img" aria-label="5 by 1 matrix. Rows: 48;48;48;48;48"><span>48</span><span>48</span><span>48</span><span>48</span><span>48</span></span> <span class="unit">J</span></div>
+      <p>I especially like this result. Potential energy decreases, kinetic energy increases, and the work done by friction grows more negative. Yet each row gives us exactly the same balance.</p>
+      <p>Halfway down the ramp, for instance, we have <span class="math">24 − (−8) + 16 = 48 J</span>. The 8 J of mechanical energy lost to friction has become internal energy in the block and ramp. When we account for that transfer, the total stays constant.</p>
+      <h3>Getting speed from the third column</h3>
+      <p>The third column of <i>E</i> holds kinetic energy. We can even express the selection of that column as a matrix product. Assign a weight of zero to the first two columns and one to the third.</p>
+      <div class="eq"><i>K</i> = <i>E</i> <span class="mx" style="--cols:1" role="img" aria-label="3 by 1 matrix. Rows: 0;0;1"><span>0</span><span>0</span><span>1</span></span> = <span class="mx" style="--cols:1" role="img" aria-label="5 by 1 matrix. Rows: 0;8;16;24;32"><span>0</span><span>8</span><span>16</span><span>24</span><span>32</span></span> <span class="unit">J</span></div>
+      <p>Since <span class="math">K = ½mv²</span>, we can recover the speed at every point by taking an elementwise square root.</p>
+      <div class="eq"><i>v</i> = <span class="rad">√<span>2K / m</span></span> ≈ <span class="mx" style="--cols:1" role="img" aria-label="5 by 1 matrix. Rows: 0;4;5.657;6.928;8"><span>0</span><span>4</span><span>5.657</span><span>6.928</span><span>8</span></span> <span class="unit">m/s</span></div>
+      <p>Kinetic energy increases all the way down the incline. Evaluating the last row gives the same maximum speed we found using Newton’s second law.</p>
+      <div class="eq answer"><span>v<sub>max</sub> = √<span class="root-line">2gL (sin α − μ cos α)</span></span> <b>= 8 m/s</b></div>
+      <p>This time we never had to work out when the block reached any of those points.</p>
+      <h3 id="energy-code">Work and energy in NumPy</h3>
+      <p>The first column of <code>D</code> is filled with the length of the ramp. The second comes from <code>S</code>. The slice <code>E[:, 2:3]</code> selects the third column and preserves its shape, <code>(n, 1)</code>.</p>
+      <figure class="listing"><figcaption><span>incline_energy_numpy.py</span><div><button type="button" data-copy>Copy code</button><a href="incline_energy_numpy.py" download>Download .py ↓</a></div></figcaption>
+<pre tabindex="0" aria-label="Python program incline_energy_numpy.py"><code><span class="py-str">&quot;&quot;&quot;The block starts from rest. Potential energy is zero at the bottom.&quot;&quot;&quot;</span>
+
+<span class="py-kw">import</span> numpy <span class="py-kw">as</span> <span class="py-name">np</span>
+
+m, g, L, mu = <span class="py-number">1.0</span>, <span class="py-number">10.0</span>, <span class="py-number">8.0</span>, <span class="py-number">0.25</span>
+sin_alpha, cos_alpha = <span class="py-number">0.6</span>, <span class="py-number">0.8</span>
+n = <span class="py-number">5</span>  <span class="py-note"># number of points, including both ends</span>
+
+<span class="py-note"># Downhill component of gravity, normal force and friction magnitude (N).</span>
+F_parallel = m * g * sin_alpha
+F_N = m * g * cos_alpha
+F_friction = mu * F_N
+
+<span class="py-kw">if</span> F_parallel &lt;= F_friction:
+    <span class="py-kw">raise</span> <span class="py-name">ValueError</span>(<span class="py-str">&quot;The block cannot accelerate downhill from rest.&quot;</span>)
+
+<span class="py-note"># Each row pairs the full length with the distance traveled (m).</span>
+S = <span class="py-name">np</span>.linspace(<span class="py-number">0</span>, L, n)[:, <span class="py-kw">None</span>]
+D = <span class="py-name">np</span>.hstack((<span class="py-name">np</span>.full_like(S, L), S))
+
+<span class="py-note"># The columns give the coefficients for U, work by friction and K.</span>
+C = <span class="py-name">np</span>.array([
+    [ F_parallel,  <span class="py-number">0</span>,           <span class="py-number">0</span>],
+    [-F_parallel, -F_friction,  F_parallel - F_friction]
+])
+
+<span class="py-note"># Compute energy and work in joules at every point.</span>
+E = D <span class="py-op">@</span> C
+
+<span class="py-note"># Keep kinetic energy as a column of shape (n, 1).</span>
+K = E[:, <span class="py-number">2</span>:<span class="py-number">3</span>]
+v = <span class="py-name">np</span>.sqrt(<span class="py-number">2</span> * K / m)
+v_max = v.max()
+
+<span class="py-note"># Check that U - work by friction + K equals the initial energy.</span>
+balance = E <span class="py-op">@</span> <span class="py-name">np</span>.array([<span class="py-number">1</span>, -<span class="py-number">1</span>, <span class="py-number">1</span>])
+U0 = m * g * L * sin_alpha
+<span class="py-name">np</span>.testing.assert_allclose(balance, U0)
+
+<span class="py-name">np</span>.set_printoptions(precision=<span class="py-number">3</span>, suppress=<span class="py-kw">True</span>)
+<span class="py-name">print</span>(<span class="py-str">&quot;Distance (m) | U (J) | Work by friction (J) | K (J) | Speed (m/s)&quot;</span>)
+<span class="py-name">print</span>(<span class="py-name">np</span>.hstack((S, E, v)))
+<span class="py-name">print</span>(<span class="py-str">&quot;Energy balance (J)&quot;</span>, balance)
+<span class="py-name">print</span>(f&quot;Maximum speed {v_max:g} m/s&quot;)</code></pre></figure>
+      <p>Here’s the line I’d like you to remember.</p>
+      <pre class="mini-code"><code>E = D @ C</code></pre>
+      <p>We described the physical relationships once, then applied them to every position we chose on the ramp.</p>
+    </section>
+    <section class="reader experiment-intro" id="lab">
+      <p class="eyebrow">Interactive experiment</p>
+      <h2>Where does the block reach half its final speed?</h2>
+      <p>Before you move the block, make a prediction. It starts at 0 m/s and reaches 8 m/s at the bottom. Where along the ramp will the speedometer read 4 m/s?</p>
+      <p>Move the block, select a row, or pick a point on a graph. Follow the same position through both calculations. The example uses the values from the article. You can change them here and return to the example with <b>Reset</b>.</p>
+      <p>Switch on <b>Weight components</b> and select <b>Forces</b>. The two dashed arrows show how the blue weight vector splits into a downhill component along x and an inward component along negative y. Read their signed values across the first row of the force matrix. The normal force lies along positive y, and friction points up the ramp along negative x.</p>
+    </section>
+    <!-- Move these panels independently via the named grid areas in incline-layout.css. -->
+<div class="lab-wrap wrap" id="experiment">
+  <noscript>Enable JavaScript for the interactive ramp and plots. The complete worked solutions and Python files are available without JavaScript.</noscript>
+  <div class="lab-panels" id="profiles">
+    <section class="lab-control" aria-label="Experiment settings">
+      <div><label for="angle-input"><span><span class="extended">Ramp </span>angle α</span> <output for="angle-input" id="angle-value"></output></label>
+        <input type="range" id="angle-input" min="10" max="65" step="0.01" value="36.87"></div>
+      <div><label for="friction-input"><span><span class="extended">Kinetic </span>friction μ</span> <output for="friction-input" id="friction-value"></output></label>
+        <input type="range" id="friction-input" min="0" max="0.85" step="0.01" value="0.25"></div>
+      <div><label for="mass-input"><span><span class="extended">Block </span>mass</span> <output for="mass-input" id="mass-value"></output></label>
+        <input type="range" id="mass-input" min="0.5" max="10" step="0.5" value="1"></div>
+      <div class="control-actions"><button type="button" id="frictionless" aria-label="Set friction to zero"><span class="extended">No friction</span><span class="short">μ = 0</span></button><button type="button" id="reset-incline">Reset</button></div>
+    </section>
+    <section class="panel ramp-panel" id="ramp-panel" aria-labelledby="ramp-title">
+      <div class="panel-head">
+        <h3 id="ramp-title" class="ramp-sr">Forces on the inclined plane</h3>
+        <label class="projection-toggle" title="Show the x and y components of weight">
+          <input type="checkbox" id="project-weight" checked aria-controls="ramp" aria-label="Show weight components along x and y">
+          <span>Weight<span class="projection-word"> components</span><span class="projection-symbols"> x, y</span></span>
+        </label>
+      </div>
+      <div class="plot-well">
+        <svg id="ramp" role="img" aria-label="An eight-meter incline with three force arrows on a sliding block"></svg>
+      </div>
+      <div class="force-legend" aria-label="Inspect one force in the matrix">
+        <button type="button" data-force="0"><i class="swatch" style="--swatch:var(--blue)"></i>Weight</button>
+        <button type="button" data-force="1"><i class="swatch" style="--swatch:var(--green)"></i>Normal</button>
+        <button type="button" data-force="2"><i class="swatch" style="--swatch:var(--rust)"></i>Friction</button>
+      </div>
+      <div class="scrub"><button id="release" type="button" class="primary">Release block</button>
+        <div><label for="position-input"><span id="distance-title">Distance s</span> <output for="position-input" id="position-value"></output></label>
+        <input id="position-input" type="range" min="0" max="8" step="0.01" value="4"></div>
+      </div>
+      <p class="status ramp-sr" id="ramp-status" role="status"></p>
+    </section>
+    <section class="panel matrix-panel" id="matrix-panel" aria-labelledby="matrix-title">
+      <div class="panel-head"><h3 id="matrix-title"><span class="extended">Inside the matrices</span><span class="short">Matrices</span></h3><span class="panel-index" id="shape"></span></div>
+      <div class="switch" role="group" aria-label="Matrix to explore">
+        <button type="button" data-mode="forces">Forces</button>
+        <button type="button" data-mode="velocity" aria-pressed="true">Velocity</button>
+        <button type="button" data-mode="work">Work</button>
+        <button type="button" data-mode="energy">Energy</button>
+      </div>
+      <div class="product eq" id="matrix-product"></div>
+      <table class="results" id="matrix-view"><thead id="matrix-head"></thead><tbody id="matrix-rows"></tbody></table>
+      <div class="insight" id="matrix-inspector"></div>
+    </section>
+    <section class="readouts" aria-label="Compare the two approaches">
+      <div><span><span class="extended">Travel </span>time</span><output id="time-reading"></output></div>
+      <div><span>Newton<span class="extended">’s law</span></span><output id="newton-reading"></output></div>
+      <div><span><span class="extended">Work and </span>energy</span><output id="energy-reading"></output></div>
+      <div><span>Max<span class="extended">imum</span> speed</span><output id="max-speed"></output></div>
+    </section>
+    <section class="profiles" aria-label="Force, energy and speed versus distance from the top in meters">
+      <div class="charts">
+        <figure class="panel" id="force-panel">
+          <div class="panel-head"><h4>Force<span class="extended"> components</span></h4><b>N</b></div>
+          <div class="switch" role="group" aria-label="Force axis">
+            <button type="button" id="force-along" aria-pressed="true">Along<span class="extended"> ramp</span></button>
+            <button type="button" id="force-across" aria-pressed="false">Normal<span class="extended"> to ramp</span></button>
+          </div>
+          <svg id="force-chart" role="img" aria-label="Force components versus distance"></svg>
+          <figcaption id="force-key"></figcaption>
+        </figure>
+        <figure class="panel" id="energy-panel">
+          <div class="panel-head"><h4>Energy<span class="extended"> and work</span></h4><b>J</b></div>
+          <div class="switch" role="group" aria-label="Friction on energy plot">
+            <button type="button" id="energy-work" aria-pressed="true">Work<span class="extended"> by friction</span></button>
+            <button type="button" id="energy-heat" aria-pressed="false">Thermal<span class="extended"> gain</span></button>
+          </div>
+          <svg id="energy-chart" role="img" aria-label="Potential energy, kinetic energy, work by friction and total versus distance"></svg>
+          <figcaption id="energy-key"></figcaption>
+        </figure>
+        <figure class="panel" id="speed-panel">
+          <div class="panel-head"><h4>Speed</h4><b>m/s</b></div>
+          <p class="graph-note">The two curves coincide. The dots mark the five sample points.</p>
+          <svg id="speed-chart" role="img" aria-label="Speed from Newton’s law and from energy versus distance"></svg>
+          <figcaption id="speed-key"></figcaption>
+        </figure>
+      </div>
+    </section>
+  </div>
+  <p class="lab-note">All three graphs show distance from the top in meters along the horizontal axis. The browser evaluates the matrix products in JavaScript. The Python programs below use NumPy. The ramp is 8 m long and g is fixed at 10 m/s². The five rows are samples. The moving marker follows the continuous solution.</p>
+</div>
+    <section class="reader reflection">
+      <h3>Half the speed in a quarter of the distance</h3>
+      <p>In the worked example, the block reaches 4 m/s just two meters down an eight-meter ramp. Why so early?</p>
+      <p>Look down the kinetic energy column. Each two-meter step adds another 8 J. Kinetic energy grows in direct proportion to distance. It also depends on the <em>square</em> of the speed.</p>
+      <div class="eq"><span>K ∝ s</span><span class="arr">and</span><span>K ∝ v²</span><span class="arr">so</span><span>v ∝ √s</span></div>
+      <p>To double the speed under these conditions, the distance from the starting point has to quadruple. At the 2 m mark the block has a quarter of its final kinetic energy and half its final speed.</p>
+      <p>This is one of my favorite ways to help students develop physical and mathematical intuition. Make a prediction, test it, look for a pattern, and then work out why the pattern has to hold.</p>
+    </section>
+
+    <section class="reader" id="compare">
+      <p class="eyebrow">Two views of one system</p>
+      <h2>What did each model keep?</h2>
+      <p>Let’s put the two calculations side by side.</p>
+      <div class="comparison">
+        <div><h3>Newton’s second law</h3>
+          <div class="eq"><b>a</b> = <span class="frac"><span>1</span><i>m</i></span> <span class="mx" style="--cols:3" role="img" aria-label="1 by 3 matrix. Rows: 1,1,1"><span>1</span><span>1</span><span>1</span></span> <i>F</i></div>
+          <div class="eq"><i>t</i> = <span class="rad">√<span>2S / a<sub>∥</sub></span></span></div>
+          <div class="eq"><i>V</i> = <i>t</i> <b>a</b></div>
+        </div>
+        <div><h3>Work and energy</h3>
+          <div class="eq"><i>E</i> = <i>D C</i></div>
+          <div class="eq"><i>K</i> = <i>E</i> <span class="mx" style="--cols:1" role="img" aria-label="3 by 1 matrix. Rows: 0;0;1"><span>0</span><span>0</span><span>1</span></span></div>
+          <div class="eq"><i>v</i> = <span class="rad">√<span>2K / m</span></span></div>
+        </div>
+      </div>
+      <p>In the first model we began with force vectors, calculated the acceleration, found the time at each point, and built a matrix of velocity vectors. In the second, we followed the flow of energy down the ramp and recovered the speed from the kinetic energy column.</p>
+      <p>Both models answer the original question. Each also tells us something different about the slide.</p>
+      <h3>Where did the direction go?</h3>
+      <p>Something caught my attention as I worked on this problem. In the dynamics model, I could still point to the components of velocity at the end of the calculation. In the energy model, the moment I calculated work, I was dealing with scalars. For a constant force, work is the dot product of the force and the displacement. That product gives a single number.</p>
+      <p>Work can be positive or negative. Its sign tells us whether a force transfers energy to or from the moving block. But kinetic energy alone can’t tell us which way the block is moving. Two blocks of equal mass traveling in opposite directions at 8 m/s have exactly the same kinetic energy.</p>
+      <div class="eq"><span>½m (+8)² = ½m (−8)²</span></div>
+      <p>Here we already know the direction of motion from the setup, so we can answer the original question without it. In another problem, that information might be essential.</p>
+      <blockquote>The representation we choose and the operations we perform determine what we can still learn from the result.</blockquote>
+      <p>We run into this all the time in computer vision, data analysis, and machine learning. For example, taking the absolute difference between two images tells us how much each pixel changed. To distinguish a pixel that brightened from one that darkened, we would need the signed difference.</p>
+      <h3>What if we choose a million points?</h3>
+      <p>We started with five. Change one line in either program.</p>
+      <pre class="mini-code"><code>n = 1_000_000</code></pre>
+      <p>The velocity matrix will have 1,000,000 rows and two columns. The energy matrix will have 1,000,000 rows and three columns. All the other mathematical expressions and NumPy operations stay the same.</p>
+      <p>The computer will need more memory and more time. The model itself hasn’t changed.</p>
+      <p>That’s one of the great teaching opportunities I see in this approach. Students get used to expressing rules that apply to a whole collection of data. They learn to see the structure of a problem, choose a representation, and imagine how an operation will transform an entire array.</p>
+      <h3>Why use matrices here at all?</h3>
+      <p>To find the maximum speed of one block, a few lines of classical mechanics will do. We could solve the original problem quite comfortably without matrices.</p>
+      <p>As a teacher, I’m also interested in the habits of mind students develop while solving it. This one problem gives students a chance to practice several skills.</p>
+      <ul class="learn">
+        <li>Model a problem domain using scalars, vectors, and matrices.</li>
+        <li>Represent the same system in several ways.</li>
+        <li>Give each row and column a physical meaning.</li>
+        <li>Express relationships between quantities through matrix operations.</li>
+        <li>Check both array shapes and physical units.</li>
+        <li>Recognize what information a transformation preserves.</li>
+        <li>Check a result using a second model of the same system.</li>
+      </ul>
+      <p>These skills take us well beyond a high school physics lesson.</p>
+      <p>When students begin working in computer vision, data analysis, or machine learning, they have to picture multidimensional data and anticipate how an operation will change it. That takes a particular kind of mathematical intuition.</p>
+      <p>I believe we can start building that intuition long before students take a course in any of those subjects. We can use games, drawings, LED displays, robotics projects, and even a familiar classroom problem about a block sliding down an inclined plane.</p>
+      <p>In fact, the question that first led me to Matrix Thinking was a teaching question.</p>
+      <p class="big-question">How can I help students see the whole system behind individual numbers, understand how its parts relate to one another, and describe the rules by which it changes?</p>
+      <p>The longer I work on this approach, the more places I find to explore that question.</p>
+    </section>
+    <section class="reader" id="experiments">
+      <p class="eyebrow">Your turn</p>
+      <h2>Five experiments to try</h2>
+      <p>Before each experiment, predict what will happen. Then test your prediction in the <a href="#experiment">interactive lab</a> or in Python.</p>
+      <ol class="experiments">
+        <li><b>Increase the mass tenfold.</b> Which matrices change? Does the speed change?</li>
+        <li><b>Remove friction.</b> How does the energy balance change?</li>
+        <li><b>Make the ramp steeper.</b> Keep its length fixed. What happens to the acceleration and the travel time?</li>
+        <li><b>Find the balance point.</b> At what angle would the downhill acceleration of a sliding block be zero?</li>
+        <li><b>Give the block an initial speed.</b> Modify the Python models to start the block moving downhill. Where will you need the initial velocity? Where will you need the initial kinetic energy?</li>
+      </ol>
+    </section>
+    <section class="reader resources" id="numpy">
+      <p class="eyebrow">Python &amp; NumPy</p>
+      <h2>Run the models yourself</h2>
+      <p>Each file is a complete Python 3 program. Install NumPy in your Python environment with <code>python -m pip install numpy</code>. Open a file in your editor or run it from the terminal.</p>
+      <div class="downloads">
+        <a href="incline_newton_numpy.py" download><span>Newton’s second law<small>incline_newton_numpy.py</small></span><span>↓ .py</span></a>
+        <a href="incline_energy_numpy.py" download><span>Work and energy<small>incline_energy_numpy.py</small></span><span>↓ .py</span></a>
+        <a href="incline_two_ways.py" download><span>Both models with automatic checks<small>incline_two_ways.py</small></span><span>↓ .py</span></a>
+      </div>
+      <p>The combined program checks the energy balance at every point and compares both speed calculations with <code>np.testing.assert_allclose</code>.</p>
+      <pre class="mini-code"><code>python incline_two_ways.py</code></pre>
+      <a href="#top" class="story-link">Back to the top ↑</a>
+    </section>
+  </div>
+</article>
+</main>
+<footer class="wrap"><a class="brand" href="index.html"><img src="favicon.svg" alt="" width="28" height="28"> MATRIX THINKING</a><span>Create worlds and control them with matrices.</span><a href="index.html#game-labs">Explore more labs →</a></footer>
+</body>
+</html>
