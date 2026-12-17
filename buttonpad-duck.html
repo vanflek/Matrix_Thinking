@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Transform the Duck | Matrix Thinking</title>
+<meta name="description" content="Turn a pixel duck, flip it, and compare both orders. Try it in your browser or download the ButtonPad, NumPy, and Pygame desktop example.">
+<link rel="icon" href="favicon.svg?v=matrix1" type="image/svg+xml">
+<style>
+  :root{color-scheme:light;--ink:#132a46;--blue:#1157b5;--paper:#f7f9fb;--line:#d7e2ee;--navy:#14243b;--gold:#ffcf52;font:16px/1.55 "Segoe UI",system-ui,sans-serif;background:var(--paper);color:var(--ink)}
+  *{box-sizing:border-box}
+  body{margin:0}
+  a{color:var(--blue);text-underline-offset:.2em}
+  button,a{touch-action:manipulation}
+  :focus-visible{outline:3px solid #a34b00;outline-offset:4px}
+  .skip{position:absolute;left:12px;top:-90px;background:white;padding:.5em 1em;z-index:1}
+  .skip:focus{top:12px}
+  .wrap{width:min(100% - 2rem, 60rem);margin-inline:auto}
+  header{border-bottom:1px solid var(--line)}
+  header .wrap{display:flex;justify-content:space-between;gap:1rem;align-items:center;padding-block:1rem}
+  .brand{font-size:.83rem;font-weight:750;letter-spacing:.08em;text-decoration:none;color:var(--ink)}
+  header img{vertical-align:middle;margin-right:.4rem}
+  h1,h2,h3{line-height:1.13;letter-spacing:-.036em}
+  h1{font-size:clamp(2.8rem, 7.2vw, 5.25rem);margin:0}
+  h2{font-size:clamp(1.45rem, 3vw, 2.1rem);margin:.1em 0 .6em}
+  h3{margin:0 0 .8rem}
+  p{margin:.75rem 0 0}
+  .intro{padding-block:clamp(2rem,5vw,3.75rem) 1.65rem}
+  .intro p{font-size:clamp(1.05rem,2vw,1.25rem);max-width:40rem;color:#37506a}
+  .lab{border-radius:1.3rem;background:var(--navy);color:#f2f7fe;padding:clamp(.7rem,3vw,1.65rem)}
+  .lab h2{margin:.15rem 0 .9rem}
+  .boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(.45rem,2.25vw,1.35rem)}
+  figure{min-width:0;margin:0;background:#1b304b;padding:clamp(.43rem,1.8vw,1rem);border:1px solid #3c5370;border-radius:.85rem}
+  figcaption{font-weight:700;margin-bottom:.58rem;font-size:clamp(.88rem,1.5vw,1.08rem)}
+  .matrix{width:100%;max-width:19rem;border-collapse:separate;border-spacing:clamp(2px,.6vw,5px)}
+  .matrix td{width:20%;padding:0;color:#d8e8fc;background:#2c4464;border-radius:clamp(2px,.65vw,7px);text-align:center}
+  .matrix td.on{color:#152740;background:var(--gold)}
+  .bit{aspect-ratio:1;display:grid;place-content:center;font:700 clamp(.77rem,2vw,1.22rem)/1 Consolas,monospace;opacity:0}
+  .show-values .bit{opacity:1}
+  .controls{display:flex;flex-wrap:wrap;gap:.56rem;margin-top:1.1rem}
+  button,.download{border:1px solid transparent;border-radius:.52rem;background:#e4efff;color:#112a4b;font:inherit;font-weight:700;padding:.54rem .83rem;cursor:pointer;text-decoration:none}
+  button:hover{background:#fff}
+  button[aria-pressed="true"]{background:var(--gold)}
+  #history{color:#d9e7f8;min-height:1.6em;font-size:.93rem;overflow-wrap:anywhere}
+  .below{display:grid;grid-template-columns:1.05fr 1fr;gap:1rem;margin:1.2rem 0}
+  .note{min-width:0;padding:clamp(1rem,2.4vw,1.5rem);background:#fff;border:1px solid var(--line);border-radius:1rem}
+  pre{overflow:auto;background:#eef4fa;border-radius:.6rem;padding:.8em;margin:.8em 0;font-size:.9rem}
+  code{font-family:Consolas,monospace}
+  .download{display:inline-block;background:var(--blue);color:#fff;margin-top:.8rem}
+  .download:hover{background:#0b438e}
+  footer{padding:0 0 2.1rem;font-size:.95rem}
+  @media(max-width:670px){.below{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}button{padding-inline:.25rem}}
+</style>
+<script src="buttonpad-duck.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="wrap"><a href="index.html" class="brand"><img src="favicon.svg?v=matrix1" alt="" width="24" height="24">MATRIX THINKING</a><a href="index.html#game-labs">All labs</a></div></header>
+<main id="main" class="wrap">
+  <section class="intro">
+    <h1>Transform the duck</h1>
+    <p>Flip it left to right, then turn it clockwise. Reset and swap the order. Where does the duck end up?</p>
+  </section>
+  <section class="lab" id="experiment" aria-labelledby="lab-title">
+    <h2 id="lab-title">Rotate and reflect a matrix</h2>
+    <div class="boards">
+      <figure><figcaption>Original</figcaption><table class="matrix" id="original" aria-label="Original duck matrix"></table></figure>
+      <figure><figcaption>Result</figcaption><table class="matrix" id="result" aria-label="Transformed duck matrix"></table></figure>
+    </div>
+    <div class="controls">
+      <button id="rotate" type="button">Rotate 90° ↻</button>
+      <button id="mirror" type="button">Mirror ↔</button>
+      <button id="reset" type="button">Reset</button>
+      <button id="digits" type="button" aria-pressed="false">Show 0/1</button>
+    </div>
+    <p id="history" role="status">Ready. The original and result match.</p>
+    <noscript><p>Enable JavaScript for this lab, or try the Python version below.</p></noscript>
+  </section>
+  <div class="below">
+    <section class="note">
+      <h2>What changes?</h2>
+      <p>Each <code>1</code> is a yellow cell. Each <code>0</code> is a background cell. Mirroring reverses the order of the columns. Rotation moves both rows and columns.</p>
+      <pre><code>mirrored = board[:, ::-1]
+turned = np.rot90(board, k=-1)</code></pre>
+      <p>Every click transforms the current result. Applying the same two rules in reverse order can produce a different picture. Try both sequences with <strong>Show 0/1</strong> enabled.</p>
+    </section>
+    <section class="note" id="python">
+      <h2>Run it in Python</h2>
+      <p>The web lab runs in JavaScript. The downloadable desktop version uses ButtonPad for the window and controls, NumPy for the matrix operations, and Pygame to draw both boards.</p>
+      <a class="download" href="matrix_duck.py" download>Download matrix_duck.py ↓</a>
+      <pre><code>python -m pip install ButtonPad numpy "pygame&gt;=2.1.3"
+python matrix_duck.py</code></pre>
+    </section>
+  </div>
+</main>
+<footer class="wrap"><p>Thanks to Al Sweigart for sharing <a href="https://inventwithpython.com/blog/buttonpad-introduction.html">ButtonPad</a> and inspiring this experiment.</p><p><a href="privacy.html">Privacy &amp; game analytics</a></p></footer>
+</body>
+</html>
