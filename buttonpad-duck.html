@@ -50,8 +50,22 @@
   .download:hover{background:#0b438e}
   footer{padding:0 0 2.1rem;font-size:.95rem}
   @media(max-width:670px){.below{grid-template-columns:1fr}.controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}button{padding-inline:.25rem}}
+
+  .composition{margin-top:1.2rem;border-top:1px solid #425a78;padding-top:1.1rem}
+  .composition h3{margin:0;font-size:1.2rem;letter-spacing:0}
+  .composition p{font-size:.92rem;color:#d5e5fa}
+  .composition a{color:#b9d8ff}
+  .sequence-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem;margin:.75rem 0}
+  .sequence-list button{padding:.52rem .65rem;text-align:left;background:#253f5e;border-color:#5c7897;color:#fff;font-size:.91rem;line-height:1.35}
+  .sequence-list button:hover{background:#385878}
+  .sequence-list button[aria-pressed="true"]{background:var(--gold);color:#14243b;border-color:var(--gold)}
+  .sequence-controls{display:flex;flex-wrap:wrap;gap:.72rem;align-items:center}
+  #next-step:disabled{opacity:.55;cursor:default}
+  #sequence-progress{margin:0;flex:1 1 15rem;color:#f1f6ff;font-weight:600;overflow-wrap:anywhere}
+  #sequence-progress[data-completed="true"]{color:#aedeb4}
+  @media(max-width:520px){.sequence-list{grid-template-columns:1fr}.sequence-controls{align-items:flex-start}}
 </style>
-<script src="buttonpad-duck.js" defer></script>
+<script src="buttonpad-duck.js?v=20261220-composition" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -74,6 +88,21 @@
       <button id="digits" type="button" aria-pressed="false">Show 0/1</button>
     </div>
     <p id="history" role="status">Ready. The original and result match.</p>
+    <section class="composition" id="composition" aria-labelledby="composition-title">
+      <h3 id="composition-title">Four compositions to explore</h3>
+      <p>Suggested by Gerardo Bermudez in the <a href="https://community.csteachers.org/discussion/does-it-matter-if-you-flip-the-duck-first-a-matrix-activity-with-buttonpad">CSTA discussion</a>. Thanks, Gerardo!</p>
+      <p>Choose a sequence. Predict the final picture, then use Next step to apply each operation to the entire matrix.</p>
+      <div class="sequence-list" aria-label="Choose a sequence">
+        <button type="button" data-sequence="0" aria-pressed="false">Mirror → Mirror</button>
+        <button type="button" data-sequence="1" aria-pressed="false">Rotate → Rotate → Rotate → Rotate</button>
+        <button type="button" data-sequence="2" aria-pressed="false">Mirror → Rotate → Mirror → Rotate</button>
+        <button type="button" data-sequence="3" aria-pressed="false">Rotate → Mirror → Rotate → Mirror</button>
+      </div>
+      <div class="sequence-controls">
+        <button type="button" id="next-step" disabled>Next step</button>
+        <p role="status" id="sequence-progress" data-completed="false">Choose one of the four sequences to begin.</p>
+      </div>
+    </section>
     <noscript><p>Enable JavaScript for this lab, or try the Python version below.</p></noscript>
   </section>
   <div class="below">
@@ -83,6 +112,28 @@
       <pre><code>mirrored = board[:, ::-1]
 turned = np.rot90(board, k=-1)</code></pre>
       <p>Every click transforms the current result. Applying the same two rules in reverse order can produce a different picture. Try both sequences with <strong>Show 0/1</strong> enabled.</p>
+      <h3 style="margin-top:1.15rem">Compose the rules in NumPy</h3>
+      <p>Here <code>M</code> reverses the columns and <code>R</code> turns the board clockwise. When you nest functions, the innermost operation runs first.</p>
+      <pre><code>import numpy as np
+
+board = np.arange(9).reshape(3, 3)
+
+def M(board):
+    return board[:, ::-1]
+
+def R(board):
+    return np.rot90(board, k=-1)
+
+examples = [
+    M(M(board)),
+    R(R(R(R(board)))),
+    R(M(R(M(board)))),
+    M(R(M(R(board))))
+]
+
+for transformed in examples:
+    print(np.array_equal(transformed, board))</code></pre>
+      <p>The nine distinct values let you check the position of every element. You can also use the duck matrix as <code>board</code>. After exploring the four sequences, use <code>np.array_equal</code> to check your predictions. Each composition is the identity transformation: every value ends up at its original position. Which intermediate matrices differ?</p>
     </section>
     <section class="note" id="python">
       <h2>Run it in Python</h2>
