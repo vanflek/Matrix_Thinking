@@ -6,10 +6,10 @@
 <title>Beaver Tails · Boolean masks and rotations | Matrix Thinking</title>
 <meta name="description" content="Turn seven pieces to give eight beavers their tails. Watch the board and a 5 × 4 matrix of legal moves change together. Includes a NumPy experiment.">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="beavers.css">
+<link rel="stylesheet" href="beavers.css?v=2">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script defer src="beaver-model.js"></script>
-<script defer src="beavers.js"></script>
+<script defer src="beavers.js?v=2"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -17,7 +17,13 @@
 <main id="main">
 <p class="eyebrow">GAME LAB · ROTATION &amp; BOOLEAN MASKS</p>
 <h1>Beaver tails. <em>Where can they fit?</em></h1>
-<p class="lead">Cover the pond with seven pieces. Give every beaver a tail and keep all eight faces visible. You can turn a piece, but you can’t flip it.</p>
+<p class="lead">Give all eight beavers a tail. Cover the pond with seven pieces, keeping every face visible. Rotate the pieces without flipping them.</p>
+<div class="lesson" aria-label="How the straight piece works">
+  <div class="example" aria-hidden="true"><div id="before"></div><span>+</span><div id="loose"></div><span>=</span><div id="after"></div></div>
+  <div><strong>How does a beaver get its tail?</strong>
+  <p>The face is already in the pond. Put the hole over it so the brown tail rests on water. Turn the piece to point the tail in a different direction.</p></div>
+  <button id="demo">Show first move</button>
+</div>
 <noscript>Enable JavaScript to play. You can also download the NumPy example below.</noscript>
 <section class="labbox" aria-label="Beaver Tails puzzle">
   <div class="bar">
@@ -29,6 +35,7 @@
   <div class="panels">
     <div class="pond-panel">
       <div class="row"><h2>The pond</h2><strong id="progress"></strong></div>
+      <div class="instruct"><span id="mini"></span><div><strong id="stepTitle"></strong><div id="instruction"></div></div><button id="put" hidden></button></div>
       <div id="pond"><div id="drawing" aria-hidden="true"></div><div id="targets"></div></div>
       <div class="row"><h3>Choose a piece</h3><span>Tap a placed piece to lift it.</span></div>
       <div id="tray"></div>
@@ -55,7 +62,7 @@
 <p class="eyebrow">MATRIX THINKING · FROM A PUZZLE TO PYTHON</p>
 <h2>What does a 1 mean?</h2>
 <p>A wooden puzzle gave me an idea for a lesson. When we pick up a piece, we usually try it in one spot, turn it, and try again. What if we could see every place it fits at once?</p>
-<p>Start with the straight piece C on the first pond. Put your finger on its gold opening. Imagine lining that opening up with each square in turn. The other end must land on water. If you point it to the right, the last column is out. That leaves 15 positions. Only seven of them put the opening over a beaver and the tail over water.</p>
+<p>Start with the straight piece C on the first pond. Find the round hole marked in gold. Imagine lining that opening up with each square in turn. The other end must land on water. If you point it to the right, the last column is out. That leaves 15 positions. Only seven of them put the opening over a beaver and the tail over water.</p>
 <p>Try the beaver in the bottom left corner. Now pick piece F and compare “Beavers match” with “No overlap.” Its only matching position disappears. Can you see which square both pieces need?</p>
 <h2>One board, two questions</h2>
 <p>In <a href="faces.html">Find the face</a>, each row represents a person. A question filters the rows. Here, each cell stands for a possible move. Rotating a piece changes the pattern we look for. Placing it changes which squares are free.</p>

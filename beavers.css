@@ -80,3 +80,33 @@ article pre{background:var(--ink);padding:22px;color:#edfbff;border-radius:12px;
   #matrix button{font-size:16px;border-radius:5px}
   #pond{max-width:245px}#matrix button.cross:enabled{box-shadow:inset 0 0 0 2px var(--yellow)}
 }
+
+.lesson{display:flex;align-items:center;gap:22px;padding:14px 20px;background:#e8f6f5;border-radius:14px;margin:0 0 18px}
+.lesson p{font-size:15px;line-height:1.4;margin:3px 0 0;color:#284b59}
+.example{display:flex;align-items:center;gap:8px;flex:0 0 34%;font:bold 24px Arial;color:#174867}
+.example div{flex:1;min-width:0}
+.example svg,#mini svg{display:block;width:100%;height:100%}
+#demo,#put{background:#0d5272;color:white;border-color:#0d5272;white-space:nowrap}
+#demo:hover,#put:hover{background:#08394c}
+.instruct{display:flex;align-items:center;gap:10px;margin:8px 0;background:#fff7d4;padding:8px 10px;border-radius:10px;font-size:14px;line-height:1.35}
+#mini{display:grid;place-items:center;flex:0 0 68px;height:58px}
+#stepTitle{color:#533518}
+#instruction{margin-top:3px}
+#put{margin-left:auto;padding:8px}
+#targets button.legal{cursor:pointer}
+#targets button:not(.legal):not(.lift):not(.preview){cursor:default}
+#targets button.preview{background:#fff8a21a}
+#targets button.preview:after{border-style:solid}
+#tray button svg{width:100%}
+@media(max-width:1000px){
+  .lesson{gap:12px;padding:12px}.example{gap:4px}
+  .instruct{flex-wrap:wrap;font-size:13px}.instruct div{flex:1;min-width:128px}
+  #mini{flex-basis:56px;height:54px}
+}
+@media(max-width:760px){
+  .lesson{display:grid;gap:8px;text-align:center}
+  .example{width:min(100%,340px);margin:auto}
+  .lesson p{font-size:14px}.lesson button{justify-self:center}
+  .lead{margin-bottom:12px}#pond{margin:8px auto}
+  .instruct{margin:6px 0}.instruct #put{flex-basis:100%}
+}

@@ -33,6 +33,7 @@
   const dot = '<circle r="44" fill="none" stroke="#ffcf35" stroke-width="8"/>';
   const water = '<path d="M-24 0q6 6 12 0t12 0 12 0 12 0M-12 10q6 6 12 0t12 0" stroke="#84c9cf" stroke-width="4" fill="none" stroke-linecap="round"/>';
   let target, board, chosen, turns, hint, free;
+  const arrows = {'0':'→ right','90':'↓ down','180':'← left','-90':'↑ up'};
 
   function direction(cells, head) {
     const tail = cells.find(q => q.role === 'T' && Math.abs(q.x-head.x)+Math.abs(q.y-head.y) === 1);
@@ -51,8 +52,9 @@
       if (role !== 'H') continue;
       const angle = direction(cells,{x,y});
       tails += at(x,y,'<use href="#tail" transform="rotate('+angle+') scale('+(name==='A'?'.76': '1')+')"/>');
-      heads += at(x,y,'<circle r="37" fill="#d5f7fb" stroke="#246362" stroke-width="4"/>' +
-        (mini && !highlight?'':sideView(angle)) + (highlight && y*cells.cols+x === highlight.index ? dot : ''));
+      const marked = highlight && y*cells.cols+x === highlight.index;
+      heads += at(x,y,'<circle r="37" fill="'+(mini?'white':'#d5f7fb')+'" stroke="#246362" stroke-width="4"/>' +
+        (mini?'':sideView(angle)) + (marked ? dot : ''));
     }
     return base + tails + heads;
   }
@@ -63,6 +65,17 @@
     cells.cols = shape[0].length;
     return '<svg aria-hidden="true" viewBox="0 0 '+(cells.cols*100)+' '+(shape.length*100)+'">'+
       tile(cells,name,true,marked ? {index:anchor.y*cells.cols+anchor.x}:null)+'</svg>';
+  }
+
+  // Use the same drawings for the instructions, loose piece and assembled pond.
+  function lesson() {
+    const strip = [{x:0,y:0,role:'H'},{x:1,y:0,role:'T'}];
+    strip.cols = 2;
+    const example = body => '<svg viewBox="0 0 200 100">'+body+'</svg>';
+    el('before').innerHTML = example(rect(2,2,196,96,'#bce8ec')+
+      at(0,0,'<use href="#face"/>')+at(1,0,water));
+    el('loose').innerHTML = example(tile(strip,'C',true,{index:0}));
+    el('after').innerHTML = example(tile(strip,'C',false,null));
   }
 
   function paint() {
@@ -79,8 +92,8 @@
   }
 
   function preview(i) {
-    const focus = hint ? hint.cell : i !== null && has(free,i) ? i : indices.find(j=>has(free,j));
-    const move = has(free,focus) ? placements[chosen][turns[chosen]][focus] : null;
+    const focus = hint ? hint.cell : i !== null && has(free,i) ? i : null;
+    const move = focus !== null ? placements[chosen][turns[chosen]][focus] : null;
     const cells = move ? move.cells.map(c => ({x:c.index%cols,y:Math.floor(c.index/cols),role:c.role})) : [];
     el('ghost').innerHTML = move ? tile(cells,chosen,false,null) : '';
     indices.forEach(j => {
@@ -129,24 +142,36 @@
     indices.forEach(i => {
       const piece = board.find(p=>has(p.footprint,i));
       const allowed = has(free,i);
-      targets[i].className = allowed ? 'legal' : '';
+      targets[i].className = piece ? 'lift' : allowed ? 'legal' : '';
       const action = piece ? 'Lift '+piece.name : allowed ? 'Place '+chosen : has(target,i)?'Beaver':'Water';
       targets[i].setAttribute('aria-label',action+' at '+coord(i));
       bits[i].disabled = !allowed;
     });
     el('sample').innerHTML = done?'✓':picture(chosen,true);
     el('chosen').textContent = done?'Pond complete!':'Piece '+chosen+'  ·  '+turns[chosen]*90+'°';
-    const arrows = {'0':'→ right','90':'↓ down','180':'← left','-90':'↑ up'};
     const offsets = done ? [] : variants[chosen][turns[chosen]].offsets;
     const cells = offsets.map(p=>({x:p.dx,y:p.dy,role:p.role}));
     const directions = cells.filter(q=>q.role==='H').map(q=>arrows[direction(cells,q)]);
-    el('tip').textContent = done?'All eight tails are in place.':(directions.length>1?'Tails: ':'Tail: ')+directions.join(' and ')+'. Tap a gold ring or a 1 to place.';
+    const label = (directions.length>1?'Tails: ':'Tail: ')+directions.join(' and ');
+    el('tip').textContent = done?'All eight tails are in place.':label+'. A blue 1 marks a face you can tap.';
+    el('mini').innerHTML = done?'✓':picture(chosen,true);
+    el('stepTitle').textContent = done?'Pond complete!':'Piece '+chosen+'  ·  '+label;
+    el('instruction').textContent = done?'All eight faces have a tail.':hint && board.length===0 && target===puzzles[0] && chosen==='C' && hint.cell===16 && hint.turn===0 ?
+      'Look at the bottom left. Tap Place C to give this beaver a tail on the right.' : hint ?
+      'Preview only. Tap the blue outline to attach the tail'+(chosen==='A'?'s.':'.') :
+      !free ? 'Turn the piece or pick another one below.' :
+      chosen==='A' ? 'Two holes, two faces. Tap the gold ring to fit both at once.' :
+      'Tap a face in a gold ring. The tail goes on the water behind it.';
+    el('demo').disabled = done;
+    el('demo').textContent = done?'Solved ✓':board.length?'Show next move':'Show first move';
+    el('put').hidden = !hint;
+    el('put').textContent = 'Place '+chosen;
     el('total').textContent = done?'Solved':count(free)+(count(free)===1?' move':' moves');
     showStage('free');
     el('explain').textContent = done ? 'Every square is covered once. Choose another pond to play again.' :
       'Each cell tests one position of the gold ring. A 1 checks this move only. Hint looks ahead to a complete solution.';
     el('status').textContent = done ? 'All eight beavers have tails! Try the next pond.' :
-      message || (free?'Blue outline = preview. Tap a gold ring to place.':'No moves at this angle. Rotate or choose another piece.');
+      message || (free?'Choose a piece, rotate it, then tap a face with a gold ring.':'No moves at this angle. Rotate or choose another piece.');
     preview(null);
   }
 
@@ -163,14 +188,17 @@
   function play(i) {
     const prior = board.find(p=>has(p.footprint,i));
     if (prior) return lift(prior.name);
+    if (hint && has(hint.footprint,i)) i = hint.cell;
     if (!has(free,i)) {
       el('status').textContent='Try a gold ring, rotate the piece or ask for a hint.';
       return;
     }
     board.push(placements[chosen][turns[chosen]][i]);
     hint = null;
+    const first = board.length === 1 && chosen === 'C' && target === puzzles[0] && i === 16 && turns.C === 0;
     next();
-    draw(solve(target,board)?'':'This fits, but blocks a solution. Undo or lift a piece.');
+    const success = first ? 'C is in place! The face shows through the hole. Now try A with its two holes.' : '';
+    draw(solve(target,board)?success:'This fits, but blocks a solution. Undo or lift a piece.');
   }
 
   function start() {
@@ -212,8 +240,22 @@
     hint = solution.find(p=>p.name===chosen) || solution[0];
     chosen = hint.name;
     turns[chosen] = hint.turn;
-    draw('Try '+chosen+' at '+coord(hint.cell)+'. Tap the outlined 1.');
+    draw('Try '+chosen+' at '+coord(hint.cell)+'. Tap the blue preview or Place '+chosen+'.');
   };
+  el('demo').onclick = () => {
+    if (board.length) {
+      el('hint').click();
+      el('pond').scrollIntoView({block:'center',behavior:'instant'});
+      return;
+    }
+    chosen = 'C';
+    // Keep the current pond and find a playable orientation of the straight piece.
+    hint = solve(target,board).find(p=>p.name==='C');
+    turns.C = hint.turn;
+    draw('The blue outline shows where C will go. Tap Place C to try it.');
+    el('pond').scrollIntoView({block:'center',behavior:'instant'});
+  };
+  el('put').onclick = () => {if (hint) play(hint.cell);};
   for (const name of names) {
     const btn = document.createElement('button');
     btn.id = 'piece'+name;
@@ -226,4 +268,5 @@
     el('tray').append(btn);
   }
   start();
+  lesson();
 })();
