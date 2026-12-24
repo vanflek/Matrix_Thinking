@@ -78,17 +78,24 @@
     el('after').innerHTML = example(tile(strip,'C',false,null));
   }
 
-  function paint() {
-    let drawing = symbols;
+  function pondPicture(target, board, candidate = null) {
+    let drawing = '';
     for (const i of indices) {
       drawing += at(i%cols,Math.floor(i/cols),rect(-48,-48,96,96,'#bce8ec',10)+(has(target,i)?'<use href="#face"/>':water));
     }
-    for (const p of board) {
+    for (const p of candidate ? [...board, candidate] : board) {
       const cells = p.cells.map(c => ({x:c.index%cols,y:Math.floor(c.index/cols),role:c.role}));
       drawing += tile(cells,p.name,false,null);
+      if (p === candidate) {
+        drawing += cells.map(c=>at(c.x,c.y,'<rect x="-46" y="-46" width="92" height="92" rx="11" fill="none" stroke="#0958c6" stroke-dasharray="13 5" stroke-width="6"/>')).join('');
+      }
       drawing += at(p.cell%cols,Math.floor(p.cell/cols),'<circle cx="-32" cy="-32" r="14" fill="#16394b"/><text x="-32" y="-25" fill="white" font-size="20" font-weight="bold" text-anchor="middle">'+p.name+'</text>');
     }
-    el('drawing').innerHTML = '<svg viewBox="0 0 400 500">'+drawing+'<g id="ghost"></g></svg>';
+    return drawing;
+  }
+
+  function paint() {
+    el('drawing').innerHTML = '<svg viewBox="0 0 400 500">'+symbols+pondPicture(target,board)+'<g id="ghost"></g></svg>';
   }
 
   function preview(i) {
@@ -173,6 +180,7 @@
     el('status').textContent = done ? 'All eight beavers have tails! Try the next pond.' :
       message || (free?'Choose a piece, rotate it, then tap a face with a gold ring.':'No moves at this angle. Rotate or choose another piece.');
     preview(null);
+    cover.sync(target, board);
   }
 
   function next() {
@@ -193,9 +201,15 @@
       el('status').textContent='Try a gold ring, rotate the piece or ask for a hint.';
       return;
     }
-    board.push(placements[chosen][turns[chosen]][i]);
+    place(placements[chosen][turns[chosen]][i]);
+  }
+
+  // Both interfaces have already checked legality in their own masks.
+  function place(move) {
+    board.push(move);
+    turns[move.name] = move.turn;
     hint = null;
-    const first = board.length === 1 && chosen === 'C' && target === puzzles[0] && i === 16 && turns.C === 0;
+    const first = board.length === 1 && move.name === 'C' && target === puzzles[0] && move.cell === 16 && move.turn === 0;
     next();
     const success = first ? 'C is in place! The face shows through the hole. Now try A with its two holes.' : '';
     draw(solve(target,board)?success:'This fits, but blocks a solution. Undo or lift a piece.');
@@ -267,6 +281,12 @@
     };
     el('tray').append(btn);
   }
+  const cover = window.createBeaverCover({
+    pondPicture,
+    put: place,
+    undo: () => el('undo').click(),
+    reset: start
+  });
   start();
   lesson();
 })();

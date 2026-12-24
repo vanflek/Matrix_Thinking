@@ -6,10 +6,11 @@
 <title>Beaver Tails · Boolean masks and rotations | Matrix Thinking</title>
 <meta name="description" content="Turn seven pieces to give eight beavers their tails. Watch the board and a 5 × 4 matrix of legal moves change together. Includes a NumPy experiment.">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="beavers.css?v=2">
+<link rel="stylesheet" href="beavers.css?v=3">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script defer src="beaver-model.js"></script>
-<script defer src="beavers.js?v=2"></script>
+<script defer src="beaver-cover.js"></script>
+<script defer src="beavers.js?v=3"></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -17,6 +18,7 @@
 <main id="main">
 <p class="eyebrow">GAME LAB · ROTATION &amp; BOOLEAN MASKS</p>
 <h1>Beaver tails. <em>Where can they fit?</em></h1>
+<div class="cover-links"><a href="#game">Play the puzzle</a><a href="#cover">See all 66 moves ↓</a><a href="#cover-python">NumPy code ↓</a></div>
 <p class="lead">Give all eight beavers a tail. Cover the pond with seven pieces, keeping every face visible. Rotate the pieces without flipping them.</p>
 <div class="lesson" aria-label="How the straight piece works">
   <div class="example" aria-hidden="true"><div id="before"></div><span>+</span><div id="loose"></div><span>=</span><div id="after"></div></div>
@@ -25,7 +27,7 @@
   <button id="demo">Show first move</button>
 </div>
 <noscript>Enable JavaScript to play. You can also download the NumPy example below.</noscript>
-<section class="labbox" aria-label="Beaver Tails puzzle">
+<section id="game" class="labbox" aria-label="Beaver Tails puzzle">
   <div class="bar">
     <select aria-label="Choose puzzle" id="level"></select>
     <div class="actions-row">
@@ -58,6 +60,206 @@
     </div>
   </div>
 </section>
+<section id="cover" aria-labelledby="cover-heading">
+<p class="eyebrow">EXACT COVER · <span id="cover-level"></span></p>
+<h2 id="cover-heading">Which seven moves fit together?</h2>
+<p id="cover-intro"></p>
+<div class="cover-box">
+  <div class="cover-bar">
+    <strong id="cover-progress"></strong>
+    <div><button id="cover-reset">Reset</button><button id="cover-back">← Undo</button><button id="cover-next">Place row</button></div>
+  </div>
+  <div class="cover-layout">
+    <div class="cover-left">
+      <h3 id="cover-caption"></h3>
+      <div id="cover-pond"></div>
+      <p id="cover-detail"></p>
+    </div>
+    <div class="cover-right">
+      <div class="row"><h3 id="cover-count"></h3><button id="cover-guide">Suggest a row</button></div>
+      <div class="cover-mode"><label><input type="checkbox" id="cover-binary"> Show the 0/1 mask</label><span id="cover-mode-note"></span></div>
+      <p class="cover-help" id="cover-help"></p>
+      <div id="cover-groups"></div>
+      <div class="cover-key"><span class="pick">Preview</span><span class="same">Same piece</span><span class="clash">Shared square</span><span class="kept">Survives</span><span class="taken">Placed</span><span class="out">Removed earlier</span></div>
+    </div>
+  </div>
+  <div class="cover-math">
+    <div id="cover-sum"></div>
+    <p id="cover-message" role="status"></p>
+    <div id="cover-path"></div>
+    <div id="cover-history" aria-label="Remaining moves after each step"></div>
+  </div>
+  <div class="cover-vector">
+    <h3 id="cover-row-name">Read one row of M</h3>
+    <p id="cover-row-tip"></p>
+    <div id="cover-row"></div>
+    <details id="cover-full"><summary id="cover-full-title">Inspect the full matrix</summary>
+      <p>Columns 1–20 follow the pond from left to right, top to bottom. Columns A–G record which piece the move uses. The final column is the selection vector x. The last row adds up the selected rows. Pick an available row to preview it above.</p>
+      <div id="cover-table" tabindex="0" role="region" aria-label="Exact cover matrix and selection vector"></div>
+    </details>
+  </div>
+</div>
+<p id="cover-challenge"><strong>Try another path.</strong> On an empty Pond 1, select row 12 instead of 17 and place it. You still have 46 moves. Can any combination finish the pond? Undo to bring the discarded rows back.</p>
+</section>
+<article id="cover-python">
+<p class="eyebrow">NUMPY · EXACT COVER</p>
+<h2>How do we check all the moves at once?</h2>
+<p>On Pond 1, the straight piece C fits in 17 positions across its four rotations. The other six pieces add 49. Stack the moves into a matrix <code>M</code> with 66 rows and 27 columns. Every row has a 1 for each square it covers and a 1 for the piece it uses.</p>
+<p>Move 17 covers squares 17 and 18 and uses piece C. Any other row with a 1 in one of those three columns conflicts with it. A dot product counts the shared columns for every move at once.</p>
+<pre><code>import numpy as np
+from beaver_cover import POND, build_matrix, solve
+
+M = build_matrix(POND)
+k = 16  # Row 17 on the site
+available = np.ones(len(M), dtype=bool)
+
+shared = M @ M[k]
+conflict = shared &gt; 0
+available &amp;= ~conflict
+print(available.sum())  # 42</code></pre>
+<p>The selected row shares columns with itself, so it also leaves the pool. We save its number in the solution. When a move leads to a dead end, the solver returns to the previous mask and tries another row. This is called <strong>backtracking</strong>.</p>
+<h2>Seven rows, 27 ones</h2>
+<p>Start with a vector <code>x</code> of 66 zeros. Set a 1 for each chosen move. The product <code>x @ M</code> adds those rows. Its first 20 entries count how often each square is covered. Its last seven count how often each piece is used. A complete solution needs exactly one of each.</p>
+<pre><code>solution = solve(M, first=16)
+assert solution is not None
+x = np.zeros(len(M), dtype=int)
+x[solution] = 1
+result = x @ M
+
+print(result[:20].reshape(5, 4))
+print(result[20:])
+assert np.all(result == 1)</code></pre>
+<p>Run <code>python beaver_cover.py</code> with NumPy installed. The script builds the matrix, prints each mask count and checks the solution for Pond 1.</p>
+<a class="button" href="beaver_cover.py" download>Download the complete solver ↓</a>
+<details class="python-full"><summary>Show the complete NumPy code</summary>
+<pre><code>"""Beaver Tails | Exact cover on Pond 1
+Run with Python 3 and NumPy: python beaver_cover.py
+Run without a second file. The website numbers its rows from 1.
+Python indices start at zero, so move 17 is M[16].
+"""
+import numpy as np
+
+POND = np.array([
+    [0, 1, 1, 0],
+    [1, 0, 1, 0],
+    [0, 0, 1, 0],
+    [1, 0, 0, 0],
+    [1, 0, 1, 0],
+], dtype=bool)
+
+# H = opening, T = tail area, # = land, . = outside the piece.
+PIECES = {
+    "A": ["TH", "H."], "B": ["#H", ".T"], "C": ["HT"],
+    "D": ["T#", "H."], "E": ["#T", ".H"], "F": [".#", "TH"],
+    "G": ["#.", "TH"],
+}
+
+
+def placement_masks(pond, occupied, name, turns=0):
+    """Every output has the shape of the pond. Each cell tests one anchor."""
+    piece = np.array([list(row) for row in PIECES[name]])
+    piece = np.rot90(piece, -turns)
+    # The first opening in reading order is marked in gold after rotation.
+    origin = np.argwhere(piece == "H")[0]
+
+    rows, cols = np.indices(pond.shape)
+    inside = np.ones_like(pond, dtype=bool)
+    matches = np.ones_like(pond, dtype=bool)
+    clear = np.ones_like(pond, dtype=bool)
+    # Loop over the two or three squares of this piece. Each operation
+    # evaluates all twenty possible anchors simultaneously.
+    for y, x in np.argwhere(piece != "."):
+        dy, dx = np.array([y, x]) - origin
+        inside &amp;= (0 &lt;= rows + dy) &amp; (rows + dy &lt; pond.shape[0])
+        inside &amp;= (0 &lt;= cols + dx) &amp; (cols + dx &lt; pond.shape[1])
+        neighbor = np.roll(pond, (-dy, -dx), axis=(0, 1))
+        matches &amp;= neighbor == (piece[y, x] == "H")
+        clear &amp;= ~np.roll(occupied, (-dy, -dx), axis=(0, 1))
+    return inside, inside &amp; matches, inside &amp; matches &amp; clear
+
+
+def build_matrix(pond):
+    """One row per move: 20 squares in reading order, then pieces A to G."""
+    empty = np.zeros_like(pond)
+    groups = []
+    for j, name in enumerate(PIECES):
+        for turn in range(4):
+            _, _, legal = placement_masks(pond, empty, name, turn)
+            origins = np.argwhere(legal)
+            if not len(origins):
+                continue
+            piece = np.rot90([list(line) for line in PIECES[name]], -turn)
+            offsets = np.argwhere(piece != ".") - np.argwhere(piece == "H")[0]
+            # Broadcast all legal origins against every square of this piece.
+            coordinates = origins[:, None, :] + offsets[None, :, :]
+            cells = coordinates[..., 0] * pond.shape[1] + coordinates[..., 1]
+            group = np.zeros((len(origins), pond.size + len(PIECES)), dtype=int)
+            group[np.arange(len(origins))[:, None], cells] = 1
+            group[:, pond.size + j] = 1
+            groups.append(group)
+    return np.vstack(groups)
+
+
+def search(M, available, used):
+    """Branch on the unused piece with the fewest moves. Undo by returning."""
+    if used.all():
+        return []
+    counts = M[available, POND.size:].sum(axis=0)
+    piece = np.argmin(np.where(used, len(M) + 1, counts))
+    candidates = available &amp; (M[:, POND.size + piece] == 1)
+    for k in np.flatnonzero(candidates):
+        # One matrix-vector product tests ALL moves against row k.
+        conflict = (M @ M[k]) &gt; 0
+        remaining = available &amp; ~conflict
+        rest = search(M, remaining, used | M[k, POND.size:].astype(bool))
+        if rest is not None:
+            return [k] + rest
+    return None
+
+
+def solve(M, first=None):
+    available = np.ones(len(M), dtype=bool)
+    used = np.zeros(len(PIECES), dtype=bool)
+    if first is None:
+        return search(M, available, used)
+    available &amp;= (M @ M[first]) == 0
+    used |= M[first, POND.size:].astype(bool)
+    rest = search(M, available, used)
+    return None if rest is None else [first] + rest
+
+
+if __name__ == "__main__":
+    M = build_matrix(POND)
+    print("M.shape =", M.shape)
+    # Start with C at the bottom left, tail pointing right.
+    solution = solve(M, first=16)
+    if solution is None:
+        raise ValueError("This first move blocks the solution. Try another row.")
+
+    x = np.zeros(len(M), dtype=int)
+    available = np.ones(len(M), dtype=bool)
+    print("Selected row numbers (1-based):", [int(k + 1) for k in solution])
+    for k in solution:
+        x[k] = 1
+        same = (M[:, 20:] @ M[k, 20:]) &gt; 0
+        overlap = (M[:, :20] @ M[k, :20]) &gt; 0
+        keep = available &amp; ~(same | overlap)
+        print(f"Row {k+1}: {available.sum()} - 1 selected"
+              f" - {(available &amp; same).sum()-1} same piece"
+              f" - {(available &amp; ~same &amp; overlap).sum()} overlap"
+              f" = {keep.sum()} remaining")
+        available = keep
+
+    result = x @ M
+    print("Pond coverage:\n", result[:20].reshape(POND.shape))
+    print("Uses of A to G:", result[20:])
+    assert np.all(result == 1)
+
+    # The other starting position is legal but leads to a dead end.
+    print("Can we finish after row 12?", solve(M, first=11) is not None)
+</code></pre>
+</details>
+</article>
 <article>
 <p class="eyebrow">MATRIX THINKING · FROM A PUZZLE TO PYTHON</p>
 <h2>What does a 1 mean?</h2>
