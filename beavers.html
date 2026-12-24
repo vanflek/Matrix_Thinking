@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Beaver Tails · Boolean masks and rotations | Matrix Thinking</title>
+<meta name="description" content="Turn seven pieces to give eight beavers their tails. Watch the board and a 5 × 4 matrix of legal moves change together. Includes a NumPy experiment.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="beavers.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script defer src="beaver-model.js"></script>
+<script defer src="beavers.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html">▦ MATRIX THINKING</a><nav aria-label="Main navigation"><a href="index.html#game-labs">← All labs</a><a href="faces.html">Find the face</a><a href="roll.html">Shift a matrix</a></nav></header>
+<main id="main">
+<p class="eyebrow">GAME LAB · ROTATION &amp; BOOLEAN MASKS</p>
+<h1>Beaver tails. <em>Where can they fit?</em></h1>
+<p class="lead">Cover the pond with seven pieces. Give every beaver a tail and keep all eight faces visible. You can turn a piece, but you can’t flip it.</p>
+<noscript>Enable JavaScript to play. You can also download the NumPy example below.</noscript>
+<section class="labbox" aria-label="Beaver Tails puzzle">
+  <div class="bar">
+    <select aria-label="Choose puzzle" id="level"></select>
+    <div class="actions-row">
+      <button id="hint">Hint</button><button id="undo">Undo</button><button id="reset">Reset</button>
+    </div>
+  </div>
+  <div class="panels">
+    <div class="pond-panel">
+      <div class="row"><h2>The pond</h2><strong id="progress"></strong></div>
+      <div id="pond"><div id="drawing" aria-hidden="true"></div><div id="targets"></div></div>
+      <div class="row"><h3>Choose a piece</h3><span>Tap a placed piece to lift it.</span></div>
+      <div id="tray"></div>
+      <button id="turn">↻ &nbsp; Rotate 90° clockwise</button>
+      <div role="status" id="status"></div>
+    </div>
+    <div class="data-panel">
+      <div class="row"><h2>Where can I place it?</h2><b id="total"></b></div>
+      <div class="selection"><div id="sample"></div><div><strong id="chosen"></strong><div id="tip"></div></div></div>
+      <div id="matrix"></div>
+      <p class="legend" id="legend"></p>
+      <p class="eyebrow">SELECT A STEP TO SEE ITS MASK</p>
+      <div id="filters">
+        <button data-step="inside">Fits inside <strong></strong></button>
+        <button data-step="matching">Beavers match <strong></strong></button>
+        <button data-step="free">No overlap <strong></strong></button>
+      </div>
+      <code>legal = inside &amp; matches &amp; clear</code>
+      <p id="explain"></p>
+    </div>
+  </div>
+</section>
+<article>
+<p class="eyebrow">MATRIX THINKING · FROM A PUZZLE TO PYTHON</p>
+<h2>What does a 1 mean?</h2>
+<p>A wooden puzzle gave me an idea for a lesson. When we pick up a piece, we usually try it in one spot, turn it, and try again. What if we could see every place it fits at once?</p>
+<p>Start with the straight piece C on the first pond. Put your finger on its gold opening. Imagine lining that opening up with each square in turn. The other end must land on water. If you point it to the right, the last column is out. That leaves 15 positions. Only seven of them put the opening over a beaver and the tail over water.</p>
+<p>Try the beaver in the bottom left corner. Now pick piece F and compare “Beavers match” with “No overlap.” Its only matching position disappears. Can you see which square both pieces need?</p>
+<h2>One board, two questions</h2>
+<p>In <a href="faces.html">Find the face</a>, each row represents a person. A question filters the rows. Here, each cell stands for a possible move. Rotating a piece changes the pattern we look for. Placing it changes which squares are free.</p>
+<p>We can test all 20 positions together in NumPy. A 1 in <code>pond</code> means a beaver lives there. A 1 in <code>legal</code> means the selected opening can go there. For the straight piece pointing right, we need to know what sits one square to the right of every cell.</p>
+<pre><code>import numpy as np
+
+pond = np.array([
+    [0, 1, 1, 0],
+    [1, 0, 1, 0],
+    [0, 0, 1, 0],
+    [1, 0, 0, 0],
+    [1, 0, 1, 0],
+], dtype=bool)
+
+occupied = np.zeros_like(pond)
+inside = np.ones_like(pond)
+inside[:, -1] = False
+
+matches = pond &amp; ~np.roll(pond, -1, axis=1)
+clear = ~occupied &amp; ~np.roll(occupied, -1, axis=1)
+legal = inside &amp; matches &amp; clear
+print(legal.astype(int))</code></pre>
+<p><code>np.roll</code> brings the right neighbor into each cell. The last column wraps around, so <code>inside</code> removes it. The full example rotates each piece with <code>np.rot90</code> and applies the same tests to all its squares.</p>
+<a class="button" href="beaver_masks.py" download>Download the NumPy example ↓</a>
+<h2>Can a legal move be a mistake?</h2>
+<p>On the first pond, place C in the top row, third column, with its tail pointing right. Can you finish the puzzle? Ask for a hint, then undo your move and try C at the bottom left. Discuss what the mask can tell you about one move and what you still need to learn about the rest of the puzzle.</p>
+</article>
+</main>
+<footer><a href="index.html#game-labs">← All game labs</a><span>Matrix Thinking</span><a href="privacy.html">Privacy &amp; game analytics</a></footer>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"2eb5449b4581422e91fc6e8a7390d8d4"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>
