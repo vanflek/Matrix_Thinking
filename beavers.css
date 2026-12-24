@@ -219,3 +219,13 @@ article pre{background:var(--ink);padding:22px;color:#edfbff;border-radius:12px;
   .cover-key{font-size:11px}
   #cover-history{font-size:14px}
 }
+
+#beaver-story{margin:58px auto;scroll-margin-top:20px}
+#beaver-story h2{font-size:clamp(28px,3.3vw,42px);margin:10px 0 20px}
+#beaver-story>p,#beaver-story h2,#beaver-story>a{display:block;max-width:740px;margin-left:auto;margin-right:auto}
+#beaver-story>p:not(.eyebrow){font-size:18px;line-height:1.65}
+#beaver-story figure{margin:24px auto 18px}
+#beaver-story img{display:block;width:100%;height:auto;border-radius:14px;border:1px solid var(--line)}
+#beaver-story figcaption{max-width:740px;margin:12px auto;color:#435969;font-size:15px;line-height:1.5}
+#beaver-story>a{color:var(--blue);font-weight:700}
+@media(max-width:760px){#beaver-story>p:not(.eyebrow){font-size:16px}}

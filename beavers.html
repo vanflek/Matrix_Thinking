@@ -5,8 +5,12 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Beaver Tails · Boolean masks and rotations | Matrix Thinking</title>
 <meta name="description" content="Turn seven pieces to give eight beavers their tails. Watch the board and a 5 × 4 matrix of legal moves change together. Includes a NumPy experiment.">
+<meta property="og:title" content="Beaver Tails · 66 possible moves. Which seven fit together?">
+<meta property="og:description" content="Try the wooden puzzle, choose a move and see how a Boolean mask rules out conflicting placements.">
+<meta property="og:image" content="https://matrixthinking.org/assets/matrik-beaver-tails-masks.png">
+<meta property="og:image:alt" content="Matrik and a beaver beside a Boolean mask and the completed Beaver Tails puzzle. Seven chosen rows (17, 1, 8, 52, 47, 31, 64) leave 66, 42, 30, 18, 11, 4, 1 and finally 0 moves available. All eight beavers have tails.">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="beavers.css?v=3">
+<link rel="stylesheet" href="beavers.css?v=4">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script defer src="beaver-model.js"></script>
 <script defer src="beaver-cover.js"></script>
@@ -18,7 +22,7 @@
 <main id="main">
 <p class="eyebrow">GAME LAB · ROTATION &amp; BOOLEAN MASKS</p>
 <h1>Beaver tails. <em>Where can they fit?</em></h1>
-<div class="cover-links"><a href="#game">Play the puzzle</a><a href="#cover">See all 66 moves ↓</a><a href="#cover-python">NumPy code ↓</a></div>
+<div class="cover-links"><a href="#game">Play the puzzle</a><a href="#cover">See all 66 moves ↓</a><a href="#cover-python">NumPy code ↓</a><a href="#beaver-story">The family story ↓</a></div>
 <p class="lead">Give all eight beavers a tail. Cover the pond with seven pieces, keeping every face visible. Rotate the pieces without flipping them.</p>
 <div class="lesson" aria-label="How the straight piece works">
   <div class="example" aria-hidden="true"><div id="before"></div><span>+</span><div id="loose"></div><span>=</span><div id="after"></div></div>
@@ -100,6 +104,18 @@
   </div>
 </div>
 <p id="cover-challenge"><strong>Try another path.</strong> On an empty Pond 1, select row 12 instead of 17 and place it. You still have 46 moves. Can any combination finish the pond? Undo to bring the discarded rows back.</p>
+</section>
+<section id="beaver-story" aria-labelledby="beaver-story-title">
+  <p class="eyebrow">MATRIX THINKING · FAMILY GAME NIGHT</p>
+  <h2 id="beaver-story-title">How a wooden puzzle became a matrix</h2>
+  <p>Every year, my wife makes an Advent calendar for our family. We have a son and two daughters, and she fills December with things for us to do together. One of my favorites is board game night.</p>
+  <p>This year, as we played with a wooden puzzle about beavers and their tails, I started wondering what all the possible moves would look like side by side. On the first pond, I found 66 ways to place a piece. Could we choose seven rows from that matrix and give every beaver a tail?</p>
+  <figure>
+    <a href="assets/matrik-beaver-tails-masks.png" aria-label="Open the full-size Beaver Tails illustration"><img src="assets/matrik-beaver-tails-masks.png" alt="Matrik and a beaver beside a Boolean mask and the completed Beaver Tails puzzle. Seven chosen rows (17, 1, 8, 52, 47, 31, 64) leave 66, 42, 30, 18, 11, 4, 1 and finally 0 moves available. All eight beavers have tails." loading="lazy" width="1672" height="941"></a>
+    <figcaption>The green numbers identify the seven moves we chose on Pond 1. The blue strip counts the moves still available after each choice. At zero, all seven pieces are in place and all eight beavers have tails.</figcaption>
+  </figure>
+  <p>My favorite classroom question comes after the first move. Row 17 leaves 42 choices. Row 12 leaves 46. Why does the move that leaves us more choices lead to a dead end?</p>
+  <a href="#cover">Compare the two moves ↑</a>
 </section>
 <article id="cover-python">
 <p class="eyebrow">NUMPY · EXACT COVER</p>
@@ -263,7 +279,7 @@ if __name__ == "__main__":
 <article>
 <p class="eyebrow">MATRIX THINKING · FROM A PUZZLE TO PYTHON</p>
 <h2>What does a 1 mean?</h2>
-<p>A wooden puzzle gave me an idea for a lesson. When we pick up a piece, we usually try it in one spot, turn it, and try again. What if we could see every place it fits at once?</p>
+<p>When we pick up a piece, we usually try it in one spot, turn it, and try again. What if we could see every place it fits at once?</p>
 <p>Start with the straight piece C on the first pond. Find the round hole marked in gold. Imagine lining that opening up with each square in turn. The other end must land on water. If you point it to the right, the last column is out. That leaves 15 positions. Only seven of them put the opening over a beaver and the tail over water.</p>
 <p>Try the beaver in the bottom left corner. Now pick piece F and compare “Beavers match” with “No overlap.” Its only matching position disappears. Can you see which square both pieces need?</p>
 <h2>One board, two questions</h2>
