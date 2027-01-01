@@ -90,3 +90,42 @@ article .actions{gap:12px 20px;font-size:15px}
  .cap h2{font-size:21px}#weights button{font-size:15px}#weights button.border{font-size:19px}
  #grid .grab{font-size:13px}
 }
+
+#lab .controls,#lab .actions,#numpy .actions{margin:0;padding:0;box-shadow:none;border:0;background:transparent}
+#lab .controls{display:flex;justify-content:center}
+#layout{display:none}
+@media(min-width:701px) and (max-height:800px){
+  .stage{width:min(100%,clamp(221px,34.7vh,280px))}
+  .answer{padding:8px 0}
+  #note{font-size:13px;padding:8px;min-height:34px}
+  .panel{padding-top:9px;padding-bottom:8px}
+}
+@media(max-width:700px){
+  #layout{display:inline-block}
+  #lab .actions{justify-content:center;gap:4px}
+  #lab .actions button{font-size:12px;padding:8px 7px}
+  #lab:not(.stacked) .pair{grid-template-columns:1fr 1fr;position:relative;padding-bottom:95px}
+  #lab:not(.stacked) .panel{padding:10px 4px 4px}
+  #lab:not(.stacked) .panel+.panel{border-top:0;border-left:1px solid var(--line)}
+  #lab:not(.stacked) .cap{justify-content:center}
+  #lab:not(.stacked) .cap h2{font-size:16px}
+  #lab:not(.stacked) .cap span{display:none}
+  #lab:not(.stacked) #weights{gap:1px}
+  #lab:not(.stacked) #weights button{font-size:11px;border:0;border-radius:3px}
+  #lab:not(.stacked) #weights .border{font-size:14px}
+  #lab:not(.stacked) .grab{font-size:10px;width:11%;border-width:1px}
+  #lab:not(.stacked) .controls,#lab:not(.stacked) .readout{position:absolute;left:0;right:0;background:#f0f5fa}
+  #lab:not(.stacked) .controls{bottom:0;height:54px}
+  #lab:not(.stacked) .readout{bottom:54px;min-height:41px;gap:2px 10px;padding:4px}
+  #lab:not(.stacked) .readout code{font-size:13px}
+  #lab:not(.stacked) #match{font-size:11px}
+  #lab:not(.stacked) .stage{max-width:223px}
+  #lab:not(.stacked) #weights button.highlight,#lab:not(.stacked) #weights button.found{outline-width:2px}
+  #lab .legend{justify-content:center}
+  .toolbar{justify-content:center}
+  header{padding:10px 4%}
+}
+@media(max-width:380px){
+  #lab .actions button{padding:8px 5px;font-size:11px}
+  .toolbar{gap:6px}
+}

@@ -10,10 +10,10 @@
 <meta property="og:image" content="https://matrixthinking.org/assets/pick-weights.png">
 <meta property="og:image:alt" content="A lattice polygon and its matrix of weights. Twenty interior points and eight boundary points give an area of 23 square units.">
 <link rel="stylesheet" href="style.css">
-<link rel="stylesheet" href="pick.css">
+<link rel="stylesheet" href="pick.css?v=2">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script src="pick-model.js" defer></script>
-<script src="pick.js" defer></script>
+<script src="pick.js?v=2" defer></script>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -26,7 +26,7 @@
 <section id="lab" aria-label="Pick’s theorem interactive lab">
  <div class="toolbar">
   <div class="legend"><span><i class="in"></i>Inside <b>1</b></span><span><i class="edge"></i>Boundary <b>½</b></span><span><i class="outside"></i>Outside <b>0</b></span></div>
-  <div class="actions"><button id="reveal" aria-pressed="false">Find the extra point</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
+  <div class="actions"><button id="layout" aria-pressed="false">Stack grids</button><button id="reveal" aria-pressed="false">Find the extra point</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
  </div>
  <div class="pair">
   <div class="panel">

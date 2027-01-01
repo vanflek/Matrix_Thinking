@@ -140,7 +140,7 @@
     });
     choose(selected);
     $('undo').disabled=!history.length;
-    $('reveal').textContent=reveal?'Hide rings':'Find the extra point'+(boundary>8?'s':'');
+    $('reveal').textContent=reveal?'Hide rings':boundary===8?'Find the extra point':'Check the boundary';
     $('reveal').setAttribute('aria-pressed',String(reveal));
     $('inside').textContent=inside;
     $('boundary').textContent=boundary;
@@ -161,6 +161,11 @@
   }
   $('corner').onchange=()=>choose(Number($('corner').value));
   controls.forEach(b=>b.onclick=()=>shift(...b.dataset.move.split(',').map(Number)));
+  $('layout').onclick=()=>{
+    const stacked=$('lab').classList.toggle('stacked');
+    $('layout').textContent=stacked?'Side by side':'Stack grids';
+    $('layout').setAttribute('aria-pressed',String(stacked));
+  };
   $('reveal').onclick=()=>{reveal=!reveal;render();};
   $('undo').onclick=()=>{
     if(history.length) {
