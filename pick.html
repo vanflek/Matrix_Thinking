@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seven corners, eight boundary points · Pick’s theorem | Matrix Thinking</title>
+<meta name="description" content="Drag a vertex on a grid. See the weights change in a NumPy matrix and use Pick’s theorem to measure area. Can you find the eighth boundary point?">
+<meta property="og:title" content="Seven corners. Where is the eighth boundary point?">
+<meta property="og:description" content="Move the corners of a polygon and watch a matrix of weights measure its area. Try the classroom challenge and download the NumPy example.">
+<meta property="og:image" content="https://matrixthinking.org/assets/pick-weights.png">
+<meta property="og:image:alt" content="A lattice polygon and its matrix of weights. Twenty interior points and eight boundary points give an area of 23 square units.">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="pick.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script src="pick-model.js" defer></script>
+<script src="pick.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><a class="brand" href="index.html">▦ MATRIX THINKING</a><nav aria-label="Main navigation"><a href="index.html#game-labs">← All labs</a><a href="#lesson">Why subtract 1?</a><a href="#numpy">NumPy code ↓</a></nav></header>
+<main id="main">
+<p class="eyebrow">PICK’S THEOREM · GEOMETRY &amp; NUMPY</p>
+<h1>Seven corners. <em>Eight boundary points?</em></h1>
+<p class="intro">Find the extra point on an edge. Drag any lettered corner to a grid point and watch the weights and area change.</p>
+<noscript>This lab needs JavaScript. You can also <a href="pick_weights.py" download>download the NumPy example</a>.</noscript>
+<section id="lab" aria-label="Pick’s theorem interactive lab">
+ <div class="toolbar">
+  <div class="legend"><span><i class="in"></i>Inside <b>1</b></span><span><i class="edge"></i>Boundary <b>½</b></span><span><i class="outside"></i>Outside <b>0</b></span></div>
+  <div class="actions"><button id="reveal" aria-pressed="false">Find the extra point</button><button id="undo" disabled>Undo</button><button id="reset">Reset</button></div>
+ </div>
+ <div class="pair">
+  <div class="panel">
+   <div class="cap"><h2>The polygon</h2><span>7 vertices</span></div>
+   <div class="stage" id="grid"><svg viewBox="0 0 360 400" id="plot" aria-hidden="true"></svg><div id="handles"></div></div>
+   <div class="controls"><label for="corner">Vertex</label><select id="corner"></select>
+    <div class="arrows" aria-label="Move selected vertex"><button data-move="-1,0" aria-label="Move left">←</button><button data-move="0,-1" aria-label="Move up">↑</button><button data-move="0,1" aria-label="Move down">↓</button><button data-move="1,0" aria-label="Move right">→</button></div>
+   </div>
+  </div>
+  <div class="panel">
+   <div class="cap"><h2>Weight matrix <em>W</em></h2><span>10 × 9</span></div>
+   <div class="stage" id="weights" aria-label="Point weights by row and column"></div>
+   <div class="readout"><code>W.sum() = <b id="sum">24</b></code><span id="match">Point to a cell to find its dot.</span></div>
+  </div>
+ </div>
+ <div class="answer" aria-live="polite" aria-atomic="true">
+   <div><span>Inside</span><b id="inside">20</b></div>
+   <div><span>Boundary</span><b id="boundary">8</b></div>
+   <div class="equation"><span>Pick’s theorem</span><b id="calc">20 + 8/2 − 1</b></div>
+   <div><span>Area</span><b><span id="area">23</span> <small>units²</small></b></div>
+ </div>
+ <div id="note" role="status">Move a corner with the mouse, touch or arrow keys. The sides must stay apart.</div>
+</section>
+<article id="lesson">
+ <p class="eyebrow">A CLASSROOM EXPERIMENT</p>
+ <h2>Can the counts change while the area stays the same?</h2>
+ <p>Reset the drawing. Look at the edge between E and F. Its midpoint is a grid point, so it counts toward the boundary even though the polygon never turns there. Seven vertices give us eight boundary points.</p>
+ <p>Now predict what will happen if you move C down one step. Which weights will change? Will the area grow, shrink or stay the same?</p>
+ <button id="experiment">Try it · move C down one step</button>
+ <p id="result" role="status"></p>
+ <details><summary>Check your prediction</summary><p>One interior point disappears and two new points join the boundary. The change in the sum is −1 + 2 × ½ = 0. The area stays at 23. The two neighbors of C, B and D, sit on the same vertical line. Moving C parallel to that line keeps the base and height of triangle BCD fixed.</p></details>
+ <h2>Why subtract 1?</h2>
+ <p>Imagine a 4 × 3 rectangle on the grid. It contains six interior points and fourteen points along its edges. The weights add up to 13, yet the rectangle has area 12.</p>
+ <p>Center a unit square on each grid point. Each inner square contributes a whole unit. Each straight edge cuts a square in half. At each of the four corners only a quarter lies inside. Counting those corners as halves gives four extra quarters, exactly one square too many.</p>
+ <p>Pick’s theorem gives the same correction for every simple polygon with vertices on the integer grid and no holes. For sloping sides the weights are a counting rule. A boundary point still gets ½ even when the polygon covers a different fraction of its surrounding square.</p>
+ <p class="check">A second calculation using the vertex coordinates gives <strong id="area-check">23</strong> square units. <span id="agree"></span></p>
+ <p>The starting polygon is adapted from <a href="https://www.youtube.com/shorts/ZY-PahHrDqU">the original YouTube Short about Pick’s theorem</a>.</p>
+</article>
+<article id="numpy">
+ <p class="eyebrow">MATRIX THINKING · PYTHON</p>
+ <h2>How much is a grid point worth?</h2>
+ <p>Store the vertices as pairs <code>(x, y)</code>. The origin is at the top left. Column <code>x</code> increases to the right and row <code>y</code> increases downward. The entry <code>W[y, x]</code> gives the weight of that point. The code below follows your drawing.</p>
+ <p>Once we have two Boolean masks, we can calculate all the weights together.</p>
+<pre><code>W = inside.astype(float) + 0.5 * boundary
+area = W.sum() - 1</code></pre>
+<h3>Run your current polygon</h3>
+<pre><code id="source"></code></pre>
+ <div class="actions"><button id="copy">Copy code</button><a id="download" href="pick_weights.py" download>Download current drawing ↓</a><a href="pick_weights.py" download>Original example ↓</a></div>
+ <p id="copy-note" role="status"></p>
+ <h2>One edge, all 90 points</h2>
+ <p><code>np.indices</code> gives us the coordinates of every grid point at once. For each edge, a zero cross product puts a point on the line through its endpoints. Two range checks keep just the points on the segment.</p>
+ <p>Next, imagine a ray pointing right from every point. When an edge crosses a ray, <code>^=</code> switches the corresponding Boolean value. An odd number of crossings puts the point inside. We remove the boundary points from that mask and give them half weight.</p>
+ <p>Try moving a corner so that a long side passes through more grid points. Can you predict which entries of <code>W</code> will become halves?</p>
+</article>
+</main>
+<footer><a href="index.html#game-labs">← All game labs</a><span>Matrix Thinking</span><a href="privacy.html">Privacy &amp; game analytics</a></footer>
+<!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"2eb5449b4581422e91fc6e8a7390d8d4"}'></script><!-- End Cloudflare Web Analytics -->
+</body></html>
