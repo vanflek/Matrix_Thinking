@@ -2,7 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <title>Ten fruits, a world of possibilities — Matrix Thinking</title>
+  <title>Ten fruits: find every solution with NumPy masks | Matrix Thinking</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Matrix Thinking">
+<meta property="og:image" content="https://matrixthinking.org/hero.png">
+<meta name="twitter:card" content="summary_large_image">
+
   <meta name="description" content="Turn a fourth-grade fruit problem into a whole world of possibilities. Explore 567 candidate baskets, Boolean masks and all 46 solutions, with complete downloadable NumPy code.">
   <meta property="og:title" content="Ten fruits. A whole world of possibilities.">
   <meta property="og:description" content="One school maths problem. 567 candidate states. One mask that finds every solution.">
@@ -13,7 +18,7 @@
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header><a class="brand" href="index.html">▦ MATRIX THINKING</a><nav aria-label="Main navigation"><a href="index.html#game-labs">← All labs</a><a href="faces.html">Face detective</a><a href="life.html">Game of Life</a><a href="#numpy">NumPy code</a></nav></header>
+<header><a class="brand" href="/">▦ MATRIX THINKING</a><nav aria-label="Main navigation"><a href="/#game-labs">← All labs</a><a href="faces.html">Face detective</a><a href="life.html">Game of Life</a><a href="#numpy">NumPy code</a></nav></header>
 <main id="main" class="fruit-page">
   <section class="fruit-hero">
     <div><p class="eyebrow">FRUIT MARKET / A WORLD OF POSSIBILITIES</p><h1>Ten fruits.<br><em>One rule for<br>every possibility.</em></h1><p class="lead">My fourth-grade daughter came home with a maths problem. It became a way to see how the same rules can filter an entire world of possible answers.</p></div>
@@ -105,7 +110,7 @@ if __name__ == "__main__":
     print("Number of possible apple prices:", np.unique(solutions[:, 2]).size)
 </code></pre><div class="fruit-run"><h3>Run it in PyCharm</h3><ol><li>Download <code>fruit-market.py</code> and open it in your Python project.</li><li>Install NumPy in that project: <code>python -m pip install numpy</code>.</li><li>Run the file. The output includes all 46 rows and the 24 distinct apple prices.</li></ol><a href="fruit-requirements.txt" download>Download requirements.txt</a><p>Try inspecting <code>world["remaining"]</code> or <code>world["mask"].astype(int)</code>. Each has the same 9 × 63 shape as the browser field.</p></div></section>
 </main>
-<footer><a href="index.html#game-labs">← All laboratories</a><span>Fruit, prices, possibilities. One matrix approach.</span><a href="privacy.html">Privacy &amp; analytics</a></footer>
+<footer><a href="/#game-labs">← All laboratories</a><span>Fruit, prices, possibilities. One matrix approach.</span><a href="privacy.html">Privacy &amp; analytics</a><a href="topics.html">All topics</a></footer>
 <script src="fruit-model.js?v=20261111-1"></script><script src="fruit.js?v=20261111-1"></script>
 <!-- Cloudflare Web Analytics --><script type="module" src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"2eb5449b4581422e91fc6e8a7390d8d4"}'></script><!-- End Cloudflare Web Analytics -->
 <script defer src="game-activity.js?v=20261118-coverage1"></script></body></html>
